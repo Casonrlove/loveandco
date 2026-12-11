@@ -45,14 +45,15 @@ export default async function Home() {
       </ul>
 
       <section className="home-welcome">
-        <StoreImage src="/images/wedding_picture.JPG" alt="Anna Love, the heart and hands behind Love & Co." sizes="(min-width: 800px) 30rem, 100vw" />
+        <StoreImage src="/images/about-couple.jpg" alt="Anna and Cason Love, the family behind Love & Co." sizes="(min-width: 800px) 30rem, 100vw" />
         <div>
           <p className="caps">Welcome to</p>
           <h2 className="script">Love &amp; Co.</h2>
-          <p><em>It’s always about the little things</em></p>
-          <p>Hi there, I’m Anna, the heart and hands behind Love &amp; Co. Embroidery. What started as a love for thoughtful details and meaningful keepsakes has grown into a small business creating custom pieces that feel personal, timeless, and made just for you.</p>
-          <p>Every piece is created with care, creativity, and a whole lot of love, so it feels just as special as the moment it’s meant for.</p>
-          <Link href="/about" className="soft-button">Read more</Link>
+          <p><strong>Hi there, I’m Anna</strong></p>
+          <p>The heart and hands behind Love &amp; Co. Embroidery.</p>
+          <p>What started as a love for thoughtful details and meaningful keepsakes has grown into a small business dedicated to creating custom embroidered pieces that feel personal, timeless, and made just for you.</p>
+          <p>When I’m not behind the embroidery machine, you’ll usually find me sipping on a good cup of coffee, baking something in my kitchen, or soaking up time with the people I love most. I’m inspired by slow moments, soft colors, and the beauty found in simple, intentional details.</p>
+          <p>At Love &amp; Co. Embroidery, it’s always about the little things, because those are the ones that matter most. Every piece is created with care, creativity, and a whole lot of love, so it feels just as special as the moment it’s meant for.</p>
         </div>
       </section>
 

@@ -13,7 +13,6 @@ export default async function Footer({ info }) {
         <nav className="footer-nav" aria-label="Footer">
           <Link href="/shop">Shop</Link>
           <Link href="/custom">Custom pieces</Link>
-          <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/shop-info">Shop information</Link>
           <Link href="/shop-info#turnaroundPolicy">Turnaround</Link>

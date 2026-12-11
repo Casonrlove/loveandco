@@ -249,7 +249,6 @@ h1, h2, h3, .shop-intro h1, .catalog-hero h1, .studio-hero h1, .auth-card h2, .a
 }
 .split-story h1, .split-story h2 { font-size: var(--h1); margin: 0 0 var(--space-4); }
 .split-story p { line-height: 1.7; margin: 0 0 var(--space-4); }
-.about-story { padding-top: var(--space-6); }
 .collection-story { background: var(--tan); padding: var(--space-7) 5vw; }
 .collection-story h2 { font-size: var(--h2); }
 .collection-story img { border-radius: 1.1rem; }
@@ -1410,4 +1409,3 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 .site-footer .footer-nav a, .site-footer .footer-links a, .site-footer small, .site-footer .footer-note { color: var(--surface); }
 .site-footer :focus-visible { outline-color: var(--surface); }
 
-.about-story img { justify-self: center; max-width: 32rem; width: 100%; }
