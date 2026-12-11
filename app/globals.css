@@ -1409,3 +1409,5 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 .site-footer { background: var(--blue-mid); color: var(--surface); margin-top: 0; padding: var(--space-7) var(--space-4); }
 .site-footer .footer-nav a, .site-footer .footer-links a, .site-footer small, .site-footer .footer-note { color: var(--surface); }
 .site-footer :focus-visible { outline-color: var(--surface); }
+
+.about-story img { justify-self: center; max-width: 32rem; width: 100%; }

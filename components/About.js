@@ -3,7 +3,7 @@ import StoreImage from './StoreImage';
 export default function About() {
   return (
     <main className="split-story about-story">
-      <StoreImage src="/images/wedding_picture.JPG" alt="Anna Love, the heart and hands behind Love & Co." />
+      <StoreImage src="/images/about-couple.jpg" alt="Anna and Cason Love, the family behind Love & Co." />
       <div>
         <p className="eyebrow">ABOUT</p>
         <h1>Hi there, I’m Anna</h1>
