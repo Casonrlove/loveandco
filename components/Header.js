@@ -14,7 +14,7 @@ import { fetchTurnaround } from '@/lib/turnaround-client';
 const links = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '/shop', label: 'Shop' },
+  { href: '/shop', label: 'Collections' },
   { href: '/custom', label: 'Custom' },
   { href: '/contact', label: 'Contact' },
 ];

@@ -30,12 +30,9 @@ export default async function Home() {
   return (
     <main className="home-page">
       <section className="home-intro" style={{ backgroundImage: `url(${hero})` }}>
-        <div className="home-intro-card">
-          <p className="eyebrow">WELCOME</p>
-          <h1>Custom embroidered keepsakes, made with care</h1>
-          <p>
-            Hi friends & welcome to @loveandcoembroidery! Whether it’s a gift, a keepsake, or a little something to make you smile, I’d love to create something you’ll love for years to come.
-          </p>
+        <div className="scallop">
+          <h1 className="script">Love &amp; Co. Embroidery</h1>
+          <p className="caps">Custom embroidered keepsakes, made with care</p>
           <Link href="/shop" className="soft-button">Shop the collections</Link>
           <Link href="/custom" className="outline-button">Start a custom piece</Link>
         </div>
@@ -47,7 +44,43 @@ export default async function Home() {
         {website?.info?.pickupEnabled && <li><GeoAlt aria-hidden="true" /> Local pickup available</li>}
       </ul>
 
-      {collections.length > 0 && <section className="shop-products shop-hub">
+      <section className="home-welcome">
+        <StoreImage src="/images/wedding_picture.JPG" alt="Anna Love, the heart and hands behind Love & Co." sizes="(min-width: 800px) 30rem, 100vw" />
+        <div>
+          <p className="caps">Welcome to</p>
+          <h2 className="script">Love &amp; Co.</h2>
+          <p><em>It’s always about the little things</em></p>
+          <p>Hi there, I’m Anna, the heart and hands behind Love &amp; Co. Embroidery. What started as a love for thoughtful details and meaningful keepsakes has grown into a small business creating custom pieces that feel personal, timeless, and made just for you.</p>
+          <p>Every piece is created with care, creativity, and a whole lot of love, so it feels just as special as the moment it’s meant for.</p>
+          <Link href="/about" className="soft-button">Read more</Link>
+        </div>
+      </section>
+
+      <section className="home-steps">
+        <h2 className="script">How it works</h2>
+        <details open><summary>Choose your piece</summary><p>Pick from the shop, or send me your own idea.</p></details>
+        <details><summary>Make it yours</summary><p>Tell me the names or initials and the colors you love.</p></details>
+        <details><summary>Review and pay</summary><p>I review your order and send a Venmo request. Stitching starts once it’s paid.</p></details>
+        <details><summary>Stitched with care</summary><p>I embroider your piece, then {website?.info?.pickupEnabled ? 'ship it or have it ready for pickup' : 'send it your way'}.</p></details>
+      </section>
+
+      {favorites.length > 0 && (
+        <section className="feature-reel home-favorites">
+          <h2 className="script">My favorites</h2>
+          <FavoritesCarousel
+            items={favorites.map((product) => ({
+              href: productHref(product),
+              image: product.image,
+              name: product.name,
+              price: priceLabel(product),
+            }))}
+          />
+        </section>
+      )}
+
+      {collections.length > 0 && <section className="home-collections">
+        <h2 className="script">Shop the collections</h2>
+        <div className="shop-products shop-hub">
         {collections.map((item) => {
           const count = counts[item.id];
           return (
@@ -62,27 +95,14 @@ export default async function Home() {
             </Link>
           );
         })}
+        </div>
       </section>}
-
-      {favorites.length > 0 && (
-        <section className="feature-reel home-favorites">
-          <h2>A few of my favorites</h2>
-          <FavoritesCarousel
-            items={favorites.map((product) => ({
-              href: productHref(product),
-              image: product.image,
-              name: product.name,
-              price: priceLabel(product),
-            }))}
-          />
-        </section>
-      )}
 
       {bundles.length > 0 && (
         <section className="home-bundles">
           <div className="home-bundles-copy">
             <p className="eyebrow">BABY BUNDLES</p>
-            <h2>The Keepsake, Signature, and Heirloom</h2>
+            <h2 className="script">The Keepsake, Signature, and Heirloom</h2>
             <p>Curated sets with outfits, bibs, and burp cloths — customization included. Extra outfits, burp cloths, bibs, and paci clips can be added.</p>
           </div>
           <div className="bundle-grid">
