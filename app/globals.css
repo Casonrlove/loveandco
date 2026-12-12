@@ -1409,3 +1409,13 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 .site-footer .footer-nav a, .site-footer .footer-links a, .site-footer small, .site-footer .footer-note { color: var(--surface); }
 .site-footer :focus-visible { outline-color: var(--surface); }
 
+
+/* Collections dropdown */
+.nav-menu { position: relative; }
+.nav-menu > button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; font-family: var(--font-cormorant), Georgia, serif; font-size: var(--text-sm); font-weight: 600; letter-spacing: 0.1em; padding: var(--space-1) var(--space-3); text-transform: uppercase; }
+.nav-menu > button svg { font-size: 0.7em; margin-left: 0.2em; }
+.nav-menu > button:hover { background: var(--surface); border-radius: 0.3rem; color: var(--blue-ink); }
+.nav-menu > button.is-active { color: var(--blue-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.5em; }
+.nav-dropdown { background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem; box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 12%); display: grid; left: 50%; min-width: 13rem; padding: var(--space-2); position: absolute; top: 100%; transform: translateX(-50%); z-index: 5; }
+.nav-dropdown a { border-radius: 0.3rem; letter-spacing: 0.06em; padding: var(--space-2) var(--space-3); }
+@media (max-width: 899px) { .nav-menu { text-align: center; } .nav-dropdown { box-shadow: none; position: static; transform: none; } }

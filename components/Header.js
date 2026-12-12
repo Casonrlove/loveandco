@@ -4,10 +4,11 @@ import BagDrawer from './BagDrawer';
 import StoreImage from './StoreImage';
 
 import { useEffect, useRef, useState } from 'react';
-import { Bag, List, Person, X } from 'react-bootstrap-icons';
+import { Bag, ChevronDown, List, Person, X } from 'react-bootstrap-icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { openBag } from '@/lib/cart';
+import { SHOP_COLLECTIONS } from '@/lib/catalog';
 import { useCart } from '@/lib/use-cart';
 import { fetchTurnaround } from '@/lib/turnaround-client';
 
@@ -31,6 +32,8 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
   const [cart, , ready] = useCart();
   const itemCount = cart.reduce((count, item) => count + item.quantity, 0);
   const [open, setOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const shopMenu = useRef(null);
   const [turnaroundLabel, setTurnaroundLabel] = useState('Custom-made with care');
 
   useEffect(() => {
@@ -48,6 +51,17 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, [open]);
+
+  useEffect(() => {
+    if (!shopOpen) return;
+    const close = (event) => {
+      if (event.key === 'Escape') setShopOpen(false);
+      if (event.type === 'pointerdown' && !shopMenu.current?.contains(event.target)) setShopOpen(false);
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+  }, [shopOpen]);
 
   const message = (!ordersOpen && pausedMessage) || announcement || `${turnaroundLabel} · Shipping time not included`;
   const showCount = ready && itemCount > 0;
@@ -79,7 +93,21 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
         </div>
       </div>
       <nav ref={nav} id="site-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Main">
-        {links.map((link) => (
+        {links.map((link) => link.href === '/shop' ? (
+          <div key={link.href} ref={shopMenu} className="nav-menu">
+            <button type="button" aria-expanded={shopOpen} aria-controls="collections-menu" className={linkIsActive(pathname, link.href) ? 'is-active' : ''} onClick={() => setShopOpen((value) => !value)}>
+              {link.label} <ChevronDown aria-hidden="true" />
+            </button>
+            {shopOpen && (
+              <div id="collections-menu" className="nav-dropdown">
+                <Link href="/shop" onClick={() => { setShopOpen(false); setOpen(false); }}>All collections</Link>
+                {SHOP_COLLECTIONS.map((collection) => (
+                  <Link key={collection.id} href={collection.shopPath} onClick={() => { setShopOpen(false); setOpen(false); }}>{collection.name}</Link>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
           <Link key={link.href} href={link.href} onClick={() => setOpen(false)} aria-current={linkIsActive(pathname, link.href) ? 'page' : undefined} className={linkIsActive(pathname, link.href) ? 'is-active' : ''}>{link.label}</Link>
         ))}
       </nav>
