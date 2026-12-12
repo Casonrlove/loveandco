@@ -1374,7 +1374,7 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 /* Scallops: a row of ringed circles around the edge, with the middle painted over. */
 .scallop {
   --r: 18px;
-  background: radial-gradient(circle closest-side, var(--surface) 72%, var(--line-strong) 75% 97%, transparent 100%) 0 0 / calc(var(--r) * 2) calc(var(--r) * 2) round;
+  background: radial-gradient(circle closest-side, var(--surface) 72%, #a5af95 75% 97%, transparent 100%) 0 0 / calc(var(--r) * 2) calc(var(--r) * 2) round;
   isolation: isolate;
   margin: 0 auto;
   max-width: 55rem;
