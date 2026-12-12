@@ -9,9 +9,10 @@ import {
   proofRows,
   validateDesignItem,
 } from '../lib/design-options.js';
+import { resolveCheckoutOrder } from '../lib/checkout-order.js';
 
 test('each defaulted design field is its own selectable value', () => {
-  const item = {
+  const item = { reviewed: true,
     wantsDesign: true,
     designName: 'Eleanor',
     monogram: '3-letter',
@@ -36,14 +37,14 @@ test('each defaulted design field is its own selectable value', () => {
 
 test('name without a confirmation is rejected', () => {
   assert.equal(
-    validateDesignItem({ wantsDesign: true, designName: 'Sam', nameVerified: false }),
+    validateDesignItem({ reviewed: true, wantsDesign: true, designName: 'Sam', nameVerified: false }),
     'Confirm the spelling on every item that includes a name.',
   );
 });
 
 test('confirmed name that no longer matches is rejected', () => {
   assert.equal(
-    validateDesignItem({
+    validateDesignItem({ reviewed: true,
       wantsDesign: true,
       designName: 'Sam',
       nameVerified: true,
@@ -55,10 +56,10 @@ test('confirmed name that no longer matches is rejected', () => {
 
 test('design fee items need at least one selection', () => {
   assert.equal(
-    validateDesignItem({ wantsDesign: true }),
+    validateDesignItem({ reviewed: true, wantsDesign: true }),
     'Choose design options or add notes for each piece with a custom design.',
   );
-  assert.equal(validateDesignItem({ wantsDesign: true, threadColor: 'gold' }), null);
+  assert.equal(validateDesignItem({ reviewed: true, wantsDesign: true, threadColor: 'gold' }), null);
 });
 
 test('studio proof lists the waiver and timestamps per item', () => {
@@ -82,11 +83,11 @@ test('studio proof lists the waiver and timestamps per item', () => {
 
 test('3-letter monogram needs first, middle, and last initials', () => {
   assert.equal(
-    validateDesignItem({ wantsDesign: true, monogram: '3-letter', monogramFirst: 'M' }),
+    validateDesignItem({ reviewed: true, wantsDesign: true, monogram: '3-letter', monogramFirst: 'M' }),
     'Enter first, middle, and last initials for the 3-letter monogram.',
   );
   assert.equal(
-    validateDesignItem({
+    validateDesignItem({ reviewed: true,
       wantsDesign: true,
       monogram: '3-letter',
       monogramFirst: 'm',
@@ -99,45 +100,45 @@ test('3-letter monogram needs first, middle, and last initials', () => {
 
 test('bachelorette package requires design details', () => {
   assert.equal(
-    validateDesignItem({ slug: 'bachelorette-package' }),
+    validateDesignItem({ reviewed: true, slug: 'bachelorette-package' }),
     'Choose design options or add notes for each piece with a custom design.',
   );
   assert.equal(
-    validateDesignItem({ slug: 'bachelorette-package', threadColor: 'navy-blue' }),
+    validateDesignItem({ reviewed: true, slug: 'bachelorette-package', threadColor: 'navy-blue' }),
     null,
   );
 });
 
 test('monogram towel requires one letter and a thread color', () => {
   assert.equal(
-    validateDesignItem({ slug: 'monogram-towel' }),
+    validateDesignItem({ reviewed: true, slug: 'monogram-towel' }),
     'Choose 1 letter for the monogram towel.',
   );
   assert.equal(
-    validateDesignItem({ slug: 'monogram-towel', towelLetter: 'S' }),
+    validateDesignItem({ reviewed: true, slug: 'monogram-towel', towelLetter: 'S' }),
     'Choose a thread color.',
   );
   assert.equal(
-    validateDesignItem({ slug: 'monogram-towel', towelLetter: 's', threadColor: 'gold' }),
+    validateDesignItem({ reviewed: true, slug: 'monogram-towel', towelLetter: 's', threadColor: 'gold' }),
     null,
   );
 });
 
 test('wedding napkins require napkin color, thread color, and embroidery text', () => {
   assert.equal(
-    validateDesignItem({ slug: 'wedding-cocktail-napkins' }),
+    validateDesignItem({ reviewed: true, slug: 'wedding-cocktail-napkins' }),
     'Choose a napkin color.',
   );
   assert.equal(
-    validateDesignItem({ slug: 'wedding-cocktail-napkins', napkinColor: 'natural' }),
+    validateDesignItem({ reviewed: true, slug: 'wedding-cocktail-napkins', napkinColor: 'natural' }),
     'Choose a thread color.',
   );
   assert.equal(
-    validateDesignItem({ slug: 'wedding-cocktail-napkins', napkinColor: 'natural', threadColor: 'mint' }),
+    validateDesignItem({ reviewed: true, slug: 'wedding-cocktail-napkins', napkinColor: 'natural', threadColor: 'mint' }),
     'Tell me what to embroider on the napkin.',
   );
   assert.equal(
-    validateDesignItem({
+    validateDesignItem({ reviewed: true,
       slug: 'wedding-cocktail-napkins',
       napkinColor: 'natural',
       threadColor: 'mint',
@@ -151,11 +152,11 @@ test('wedding napkins require napkin color, thread color, and embroidery text', 
 
 test('baby bundles require a theme and treat customization as included', () => {
   assert.equal(
-    validateDesignItem({ category: 'baby-bundles', designName: 'Sam', nameVerified: true }),
+    validateDesignItem({ reviewed: true, category: 'baby-bundles', designName: 'Sam', nameVerified: true }),
     'Choose a theme for this baby bundle.',
   );
   assert.equal(
-    validateDesignItem({
+    validateDesignItem({ reviewed: true,
       category: 'baby-bundles',
       bundleTheme: 'cowgirl',
       designName: 'Sam',
@@ -198,6 +199,52 @@ test('verified name falls back to the stitched name and needs a name to count', 
 });
 
 test('towel letter must be a letter and napkin colour is checked before thread', () => {
-  assert.equal(validateDesignItem({ slug: 'monogram-towel', towelLetter: '7', threadColor: 'gold' }), 'Choose 1 letter for the monogram towel.');
-  assert.equal(validateDesignItem({ slug: 'wedding-cocktail-napkins', threadColor: 'mint', designName: 'Us', nameVerified: true, nameVerifiedValue: 'Us' }), 'Choose a napkin color.');
+  assert.equal(validateDesignItem({ reviewed: true, slug: 'monogram-towel', towelLetter: '7', threadColor: 'gold' }), 'Choose 1 letter for the monogram towel.');
+  assert.equal(validateDesignItem({ reviewed: true, slug: 'wedding-cocktail-napkins', threadColor: 'mint', designName: 'Us', nameVerified: true, nameVerifiedValue: 'Us' }), 'Choose a napkin color.');
+});
+
+test('zipper sleeper requires a newborn size and a color', () => {
+  const item = { reviewed: true, slug: 'infant-zipper-sleeper', size_preset: '' };
+  assert.equal(validateDesignItem(item), 'Choose a size.');
+  assert.equal(validateDesignItem({ reviewed: true, ...item, size: 'nb' }), 'Choose a color.');
+  assert.equal(validateDesignItem({ reviewed: true, ...item, size: 'nb', itemColor: 'white' }), null);
+  assert.deepEqual(proofRows(buildDesignProof({ ...item, size: '3m', itemColor: 'blue' })).filter(([key]) => key === 'Size' || key === 'Color'), [['Size', '3M'], ['Color', 'Blue']]);
+});
+
+test('a towel set of 3 has its own price and records each thread color', () => {
+  const product = { id: 't', slug: 'monogram-towel', name: 'Monogram Towel', price: 18, item_price: 18, active: true };
+  const line = { reviewed: true, id: 't::1', productId: 't', quantity: 1, towelLetter: 'L', threadColor: 'navy-blue', threadColor2: 'pink', towelSet: '3' };
+  const { items, subtotal } = resolveCheckoutOrder([line], [product]);
+  assert.equal(subtotal, 48);
+  assert.match(items[0].personalization, /Set of 3 towels\nTowel 2 thread: Pink\nTowel 3 thread: Navy blue/);
+  assert.equal(resolveCheckoutOrder([{ ...line, towelSet: '' }], [product]).subtotal, 18);
+});
+
+test('the gameday bandana needs a color and a confirmed name, at no extra cost', () => {
+  const product = { id: 'g', slug: 'gameday-bandana', name: 'Gameday Bandana', price: 8, item_price: 8, active: true };
+  const line = { reviewed: true, id: 'g::1', productId: 'g', quantity: 1, itemColor: 'army-green' };
+  assert.throws(() => resolveCheckoutOrder([line], [product]), /name to embroider/);
+  assert.throws(() => resolveCheckoutOrder([{ ...line, designName: 'Butterscotch', nameVerified: true, nameVerifiedValue: 'Butterscotch' }], [product]), /10 letters/);
+  const named = { ...line, designName: 'Biscuit', nameVerified: true, nameVerifiedValue: 'Biscuit' };
+  const { items, subtotal } = resolveCheckoutOrder([named], [product]);
+  assert.equal(subtotal, 8);
+  assert.match(items[0].personalization, /Color: Army Green[\s\S]*Name: Biscuit/);
+});
+
+test('every customizable piece needs the Order Review box', () => {
+  const item = { slug: 'classic-bubble', size: 'nb', itemColor: 'navy' };
+  assert.equal(validateDesignItem(item), 'Please confirm that the spelling is correct before adding to bag.');
+  assert.equal(validateDesignItem({ ...item, reviewed: true }), null);
+  assert.equal(validateDesignItem({ slug: 'plain-hat' }), null);
+  assert.equal(buildDesignProof({ ...item, reviewed: true }, { now: 'N' }).orderReviewedAt, 'N');
+});
+
+test('Little Loves pieces need something to stitch, at no extra fee', () => {
+  const product = { id: 'b', slug: 'baby-bib-plain', category: 'baby', name: 'Bib', price: 22, item_price: 22, embroidery_price: 10, active: true };
+  const line = { id: 'b::1', productId: 'b', quantity: 1, itemColor: 'white', reviewed: true };
+  assert.throws(() => resolveCheckoutOrder([line], [product]), /name or monogram/);
+  assert.throws(() => resolveCheckoutOrder([{ ...line, threadColor: 'gold' }], [product]), /name or monogram/);
+  const { items, subtotal } = resolveCheckoutOrder([{ ...line, monogram: 'initials' }], [product]);
+  assert.equal(subtotal, 22);
+  assert.match(items[0].personalization, /Monogram: Initials/);
 });

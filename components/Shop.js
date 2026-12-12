@@ -4,15 +4,15 @@ import StoreImage from './StoreImage';
 
 import { useModalFocus } from '@/lib/use-modal-focus';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Plus, X } from 'react-bootstrap-icons';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
+import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isLittleLove, isMonogramTowel, isPerPersonPackage, isTieredNapkins, needsNameOnly, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
 import { lineProductId, openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
-import { needsSize, sizeOptionsFor, validateDesignItem } from '@/lib/design-options';
-import DesignFields, { SizePills, designDraftFor, emptyDesignDraft } from './DesignFields';
+import { colorOptionsFor, isCustomizable, needsSize, sizeOptionsFor, validateDesignItem } from '@/lib/design-options';
+import DesignFields, { ColorPills, OrderReview, SizePills, applyDesignPatch, designDraftFor, emptyDesignDraft } from './DesignFields';
 import FancySelect from './FancySelect';
 import FavoritesCarousel from './FavoritesCarousel';
 import ProductGallery from './ProductGallery';
@@ -21,6 +21,10 @@ export default function Shop(props) {
   const pathname = usePathname();
   return <ShopContent key={pathname} {...props} />;
 }
+
+// Little Loves filters, matched on the URL name so new listings sort themselves.
+// ponytail: beanies only show under All; make this a product field if Studio needs to set it.
+const BABY_FILTERS = [['all', 'All', /./], ['bundles', 'Bundles'], ['outfits', 'Outfits', /bubble|sleeper/], ['bibs', 'Bibs', /bib/], ['burp', 'Burp Cloths', /burp/]];
 
 function ShopContent({ category, productKey, products }) {
   const router = useRouter();
@@ -32,6 +36,9 @@ function ShopContent({ category, productKey, products }) {
   const [peopleCount, setPeopleCount] = useState(1);
   const [napkinCount, setNapkinCount] = useState(NAPKIN_MIN_QTY);
   const [justAdded, setJustAdded] = useState(false);
+  const [addQty, setAddQty] = useState(1);
+  const [page, setPage] = useState(0);
+  const [filter, setFilter] = useState('all');
 
   const categoryId = category;
   const rawCategory = CATEGORIES.find((item) => item.id === categoryId);
@@ -66,14 +73,14 @@ function ShopContent({ category, productKey, products }) {
     setDesignError('');
     setCart((items) => {
       if (!extrasWithRequired.wantsDesign && !isPerPersonPackage(product) && !isTieredNapkins(product)) {
-        const existing = items.find((item) => lineProductId(item) === product.id && !item.wantsDesign && !item.isCustom && (item.size || '') === (extras.size || ''));
+        const existing = items.find((item) => lineProductId(item) === product.id && !item.wantsDesign && !item.isCustom && (item.size || '') === (extras.size || '') && (item.itemColor || '') === (extras.itemColor || ''));
         if (existing) {
-          return items.map((item) => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
+          return items.map((item) => item.id === existing.id ? { ...item, quantity: Math.min(500, item.quantity + addQty) } : item);
         }
       }
       const quantity = isPerPersonPackage(product)
         ? peopleCount
-        : (isTieredNapkins(product) ? napkinCount : 1);
+        : (isTieredNapkins(product) ? napkinCount : (isBabyBundle(product) ? 1 : addQty));
       return [...items, {
         ...line,
         id: `${product.id}::${crypto.randomUUID()}`,
@@ -85,6 +92,7 @@ function ShopContent({ category, productKey, products }) {
       }];
     });
     setDesignDraft(designDraftFor(product));
+    setAddQty(1);
     setAddingProduct(null);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1500);
@@ -96,13 +104,14 @@ function ShopContent({ category, productKey, products }) {
     setDesignDraft(designDraftFor(product));
     setDesignError('');
     setPeopleCount(1);
+    setAddQty(1);
     setNapkinCount(NAPKIN_MIN_QTY);
     setAddingProduct(product);
   };
 
   // Headline price follows the design toggle so it matches the bag line.
   const headlinePrice = (product) => (
-    <p className="item-price">${(basePrice(product) + (designDraft.wantsDesign ? designFee(product) : 0)).toFixed(2)}</p>
+    <p className="item-price">${(basePrice({ ...product, towelSet: designDraft.towelSet }) + (designDraft.wantsDesign ? designFee(product) : 0)).toFixed(2)}</p>
   );
 
   const peoplePicker = (product) => {
@@ -183,10 +192,27 @@ function ShopContent({ category, productKey, products }) {
     );
   };
 
+  // People packages, napkins and bundles already have their own counts.
+  const quantityPicker = (product) => {
+    if (isPerPersonPackage(product) || isTieredNapkins(product) || isBabyBundle(product)) return null;
+    return (
+      <label className="quantity-select">Quantity
+        <FancySelect
+          value={String(addQty)}
+          onChange={(value) => setAddQty(Number(value) || 1)}
+          options={Array.from({ length: 20 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
+        />
+      </label>
+    );
+  };
+
   const designSection = (product) => (
     <>
-      {needsSize(product) && <SizePills value={designDraft.size} options={sizeOptionsFor(product)} onChange={(size) => setDesignDraft({ ...designDraft, size })} />}
+      {needsSize(product) && <SizePills value={designDraft.size} options={sizeOptionsFor(product)} onChange={(size) => setDesignDraft(applyDesignPatch(designDraft, { size }))} />}
+      {colorOptionsFor(product) && <ColorPills value={designDraft.itemColor} options={colorOptionsFor(product)} onChange={(itemColor) => setDesignDraft(applyDesignPatch(designDraft, { itemColor }))} />}
       {designOptions(product)}
+      {quantityPicker(product)}
+      {isCustomizable({ ...product, ...designDraft }) && <OrderReview item={designDraft} onChange={setDesignDraft} />}
     </>
   );
 
@@ -196,21 +222,24 @@ function ShopContent({ category, productKey, products }) {
     if (required) {
       return (
         <>
-          <p className="helper">
+          {!needsNameOnly(product) && <p className="helper">
             {isPerPersonPackage(product)
               ? `Design details are required. A $${PACKAGE_ORDER_DESIGN_FEE} design fee is added once per order.`
               : isTieredNapkins(product)
                 ? `Design details are required. A $${NAPKIN_ORDER_DESIGN_FEE} design fee is added once per order.`
                 : isMonogramTowel(product)
                   ? 'Choose 1 letter and 1 thread color.'
+                  : isLittleLove(product)
+                    ? 'Personalization is included: add a name or monogram.'
                   : 'Customization is included. Choose a theme and design details, then add any extras below.'}
-          </p>
+          </p>}
           <DesignFields
             item={designDraft}
             onChange={setDesignDraft}
             showTheme={isBabyBundle(product)}
             napkinFields={isTieredNapkins(product)}
             towelFields={isMonogramTowel(product)}
+            nameOnly={needsNameOnly(product)}
           />
         </>
       );
@@ -224,10 +253,10 @@ function ShopContent({ category, productKey, products }) {
             checked={Boolean(designDraft.wantsDesign)}
             onChange={(event) => setDesignDraft({ ...designDraft, wantsDesign: event.target.checked })}
           />
-          <span>Add a custom design · ${fee.toFixed(2)}</span>
+          <span>{product.slug === 'bags' ? 'Add a name or monogram' : 'Add a custom design'} · ${fee.toFixed(2)}</span>
         </label>
         {designDraft.wantsDesign && (
-          <DesignFields item={designDraft} onChange={setDesignDraft} />
+          <DesignFields item={designDraft} onChange={setDesignDraft} centered={product.slug === 'bags'} />
         )}
       </>
     );
@@ -237,8 +266,17 @@ function ShopContent({ category, productKey, products }) {
   const visibleProducts = useMemo(() => products
     .filter((item) => categoryIds(activeCategory?.id ?? categoryId).includes(item.category))
     .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)), [products, activeCategory, categoryId]);
+  // 4 rows of 4 per page, bundles first. Their last row's empty spots count against the 16.
+  // ponytail: page isn't in the URL, so reload or Back returns to page 1.
+  const pattern = BABY_FILTERS.find(([id]) => id === filter)[2];
+  const matches = filter === 'all' ? visibleProducts : visibleProducts.filter((product) => (filter === 'bundles' ? isBabyBundle(product) : !isBabyBundle(product) && pattern.test(product.slug || '')));
+  const ordered = [...matches.filter(isBabyBundle), ...matches.filter((product) => !isBabyBundle(product))];
+  const gap = (4 - (ordered.filter(isBabyBundle).length % 4)) % 4;
+  const pageCount = Math.max(1, Math.ceil((ordered.length + gap) / 16));
+  const pageStart = (index) => (index ? index * 16 - gap : 0);
+  const pageItems = ordered.slice(pageStart(page), pageStart(page + 1));
   const counts = useMemo(() => Object.fromEntries(SHOP_HUB.map((hub) => [hub.id, products.filter((item) => categoryIds(hub.id).includes(item.category)).length])), [products]);
-  const siblings = activeProduct ? visibleProducts.filter((item) => item.id !== activeProduct.id).slice(0, 3) : [];
+  const siblings = activeProduct ? visibleProducts.filter((item) => item.id !== activeProduct.id).slice(0, 4) : [];
   const moreProducts = siblings.length > 0 || !activeProduct ? siblings : FAVORITE_SLUGS
     .map((slug) => products.find((item) => item.slug === slug))
     .filter((item) => item && item.id !== activeProduct.id)
@@ -276,7 +314,7 @@ function ShopContent({ category, productKey, products }) {
             {' › '}<span aria-current="page">{activeProduct.name}</span>
           </nav>
           <div className="item-page-layout">
-            <ProductGallery images={productImages(activeProduct)} name={activeProduct.name} />
+            <ProductGallery images={productImages(activeProduct)} name={activeProduct.name} show={colorOptionsFor(activeProduct)?.find((option) => option.value === designDraft.itemColor)?.photo} />
             <div className="item-page-copy">
               {activeCategory?.preorder && <p className="eyebrow">PREORDER</p>}
               <h1>{activeProduct.name}</h1>
@@ -329,29 +367,60 @@ function ShopContent({ category, productKey, products }) {
             <p>{activeCategory.detail}</p>
           </section>
           <section className="catalog-controls">
-            {visibleProducts.length > 0 && <p>{visibleProducts.length} {visibleProducts.length === 1 ? 'piece' : 'pieces'}</p>}
+            {visibleProducts.length > 0 && <p>{matches.length} {matches.length === 1 ? 'piece' : 'pieces'}</p>}
+            {activeCategory.id === 'baby' && (
+              <div className="catalog-filters" role="group" aria-label="Filter by type">
+                {BABY_FILTERS.map(([id, label]) => (
+                  <button key={id} type="button" aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0); }}>{label}</button>
+                ))}
+              </div>
+            )}
           </section>
-          <section className="shop-products catalog-products">
-            {visibleProducts.map((product, index) => (
-              <article className="product-card" key={product.id}>
-                <ProductGallery
-                  compact
-                  priority={index === 0}
-                  images={productImages(product)}
-                  name={product.name}
-                  onActivate={() => openItem(product)}
-                />
-                <Link href={productHref(product)} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openItem(product); }}>
-                  <div>
-                    {activeCategory.preorder && <p className="eyebrow">PREORDER</p>}
-                    <h2>{product.name}</h2>
-                    <p className="card-price">{priceLabel(product)}</p>
-                  </div>
-                </Link>
-                <button className="card-add" onClick={() => startAdd(product)} type="button">Add to bag</button>
-              </article>
-            ))}
-          </section>
+          {/* Baby bundles get their own section above the single pieces. */}
+          {[true, false].map((bundles) => {
+            const group = pageItems.filter((product) => isBabyBundle(product) === bundles);
+            if (!group.length) return null;
+            return (
+              <Fragment key={String(bundles)}>
+                {bundles && <h2 className="catalog-subhead">Baby Bundles</h2>}
+                {!bundles && visibleProducts.some(isBabyBundle) && <h2 className="catalog-subhead">Little Favorites</h2>}
+                <section className="shop-products catalog-products">
+                  {group.map((product, index) => (
+                    <article className="product-card" key={product.id}>
+                      <ProductGallery
+                        compact
+                        priority={index === 0 && (bundles || !visibleProducts.some(isBabyBundle))}
+                        images={productImages(product).slice(0, 4)}
+                        name={product.name}
+                        onActivate={() => openItem(product)}
+                      />
+                      <Link href={productHref(product)} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openItem(product); }}>
+                        <div>
+                          {activeCategory.preorder && <p className="eyebrow">PREORDER</p>}
+                          <h2>{product.name}</h2>
+                          <p className="card-price">{priceLabel(product)}</p>
+                        </div>
+                      </Link>
+                      <button className="card-add" onClick={() => startAdd(product)} type="button">Add to bag</button>
+                    </article>
+                  ))}
+                </section>
+              </Fragment>
+            );
+          })}
+          {pageCount > 1 && (
+            <nav className="catalog-pages" aria-label="Pages">
+              {Array.from({ length: pageCount }, (_, index) => (
+                <button key={index} type="button" aria-current={index === page ? 'page' : undefined} onClick={() => { setPage(index); scrollTop(); }}>{index + 1}</button>
+              ))}
+            </nav>
+          )}
+          {visibleProducts.length > 0 && matches.length === 0 && (
+            <div className="empty-catalog">
+              <p>Nothing here yet. If you have something in mind, I’d love to stitch it for you.</p>
+              <Link className="soft-button" href="/custom">Ask about a custom piece</Link>
+            </div>
+          )}
           {visibleProducts.length === 0 && (
             <div className="empty-catalog">
               <p>New pieces for this collection are still on the hoop. If you have something in mind, I’d love to stitch it just for you.</p>
@@ -365,10 +434,11 @@ function ShopContent({ category, productKey, products }) {
             <section className="split-story collection-story">
               <StoreImage src={activeCategory.story.image} alt={activeCategory.name} sizes="(min-width: 800px) 45vw, 100vw" />
               <div>
-                <p className="eyebrow">A NOTE FROM ANNA</p>
                 <h2>{activeCategory.story.heading}</h2>
                 <p>{activeCategory.story.body}</p>
-                <Link href="/custom" className="soft-button">Start a custom piece</Link>
+                {activeCategory.id === 'baby'
+                  ? <button type="button" className="soft-button" onClick={() => { setFilter('bundles'); setPage(0); scrollTop(); }}>Shop baby bundles</button>
+                  : <Link href="/custom" className="soft-button">Start a custom piece</Link>}
               </div>
             </section>
           )}

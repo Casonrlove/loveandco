@@ -15,9 +15,16 @@ const links = [
   { href: '/', label: 'Home' },
   { href: '/shop', label: 'Collections' },
   { href: '/custom', label: 'Custom' },
+  { href: '/customizations', label: 'Customizations' },
   { href: '/contact', label: 'Contact' },
   { href: '/shop-info', label: 'Shop Info' },
 ];
+
+// Header tabs that open a menu, keyed by their href.
+const menus = {
+  '/shop': { id: 'collections-menu', items: [['/shop', 'All collections'], ...SHOP_COLLECTIONS.map((collection) => [collection.shopPath, collection.name])] },
+  '/customizations': { id: 'customizations-menu', items: [['/customizations/fonts', 'Fonts'], ['/customizations/monograms', 'Monograms'], ['/customizations/motifs', 'Motifs']] },
+};
 
 function linkIsActive(pathname, href) {
   if (href === '/') return pathname === '/';
@@ -32,9 +39,8 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
   const [cart, , ready] = useCart();
   const itemCount = cart.reduce((count, item) => count + item.quantity, 0);
   const [open, setOpen] = useState(false);
-  const [shopOpen, setShopOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState('');
   const [slide, setSlide] = useState(0);
-  const shopMenu = useRef(null);
 
   useEffect(() => {
     if (!open) return;
@@ -47,15 +53,15 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
   }, [open]);
 
   useEffect(() => {
-    if (!shopOpen) return;
+    if (!openMenu) return;
     const close = (event) => {
-      if (event.key === 'Escape') setShopOpen(false);
-      if (event.type === 'pointerdown' && !shopMenu.current?.contains(event.target)) setShopOpen(false);
+      if (event.key === 'Escape') setOpenMenu('');
+      if (event.type === 'pointerdown' && !event.target.closest('.nav-menu')) setOpenMenu('');
     };
     document.addEventListener('keydown', close);
     document.addEventListener('pointerdown', close);
     return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
-  }, [shopOpen]);
+  }, [openMenu]);
 
   // One announcement per line; the paused message replaces them all while orders are closed.
   const lines = (!ordersOpen && pausedMessage) ? [pausedMessage] : String(announcement || '').split('\n').map((line) => line.trim()).filter(Boolean);
@@ -95,16 +101,15 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
         </div>
       </div>
       <nav ref={nav} id="site-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Main">
-        {links.map((link) => link.href === '/shop' ? (
-          <div key={link.href} ref={shopMenu} className="nav-menu">
-            <button type="button" aria-expanded={shopOpen} aria-controls="collections-menu" className={linkIsActive(pathname, link.href) ? 'is-active' : ''} onClick={() => setShopOpen((value) => !value)}>
+        {links.map((link) => menus[link.href] ? (
+          <div key={link.href} className="nav-menu">
+            <button type="button" aria-expanded={openMenu === link.href} aria-controls={menus[link.href].id} className={linkIsActive(pathname, link.href) ? 'is-active' : ''} onClick={() => setOpenMenu((value) => (value === link.href ? '' : link.href))}>
               {link.label} <ChevronDown aria-hidden="true" />
             </button>
-            {shopOpen && (
-              <div id="collections-menu" className="nav-dropdown">
-                <Link href="/shop" onClick={() => { setShopOpen(false); setOpen(false); }}>All collections</Link>
-                {SHOP_COLLECTIONS.map((collection) => (
-                  <Link key={collection.id} href={collection.shopPath} onClick={() => { setShopOpen(false); setOpen(false); }}>{collection.name}</Link>
+            {openMenu === link.href && (
+              <div id={menus[link.href].id} className="nav-dropdown">
+                {menus[link.href].items.map(([href, label]) => (
+                  <Link key={href} href={href} onClick={() => { setOpenMenu(''); setOpen(false); }}>{label}</Link>
                 ))}
               </div>
             )}

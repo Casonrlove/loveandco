@@ -2,18 +2,24 @@
 
 import StoreImage from './StoreImage';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function ProductGallery(props) {
   return <Gallery key={(props.images || []).join('|')} {...props} />;
 }
 
-function Gallery({ images, name, compact, priority, onActivate }) {
+function Gallery({ images, name, compact, priority, onActivate, show }) {
   const photos = (images || []).filter(Boolean);
   const scroller = useRef(null);
   const pointer = useRef(null);
   const drag = useRef(null);
   const [index, setIndex] = useState(0);
+
+  // Jump to the photo picked elsewhere (color buttons); onScroll updates the active dot.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el && show !== undefined) el.scrollTo({ left: show * el.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }, [show]);
 
   if (photos.length === 0) return null;
 

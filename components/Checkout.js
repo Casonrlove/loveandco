@@ -6,12 +6,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { Dash, Plus } from 'react-bootstrap-icons';
-import { CART_EVENT, NAPKIN_MIN_QTY, addonTotal, basePrice, cartTotal, designFee, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, lineTotal, orderDesignFee, summarizeBundleAddons } from '@/lib/catalog';
+import { CART_EVENT, NAPKIN_MIN_QTY, addonTotal, basePrice, cartTotal, designFee, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, needsNameOnly, requiresCustomization, lineTotal, orderDesignFee, summarizeBundleAddons } from '@/lib/catalog';
 import { useCart } from '@/lib/use-cart';
 import { hasAddressInput, pickAddress, validateAddress } from '@/lib/address';
-import { sizeSummary, summarizeDesign, validateDesignItem } from '@/lib/design-options';
+import { isCustomizable, sizeSummary, summarizeDesign, validateDesignItem } from '@/lib/design-options';
 import AddressFields from './AddressFields';
-import DesignFields from './DesignFields';
+import DesignFields, { OrderReview } from './DesignFields';
 import PhoneInput from './PhoneInput';
 
 export default function Checkout({ user, website }) {
@@ -188,7 +188,7 @@ export default function Checkout({ user, website }) {
                   {(item.wantsDesign || item.isCustom) && summarizeDesign(item) && (
                     <p className="checkout-design-summary">{summarizeDesign(item)}</p>
                   )}
-                  {!item.isCustom && item.wantsDesign && (
+                  {!item.isCustom && (item.wantsDesign || requiresCustomization(item)) && (
                     <details className="checkout-edit-design" open={errorItemId === item.id && Boolean(submitError) ? true : undefined}>
                       <summary>Edit design</summary>
                       <DesignFields
@@ -197,9 +197,12 @@ export default function Checkout({ user, website }) {
                         showTheme={isBabyBundle(item)}
                         napkinFields={isTieredNapkins(item)}
                         towelFields={isMonogramTowel(item)}
+                        nameOnly={needsNameOnly(item)}
+                        centered={item.slug === 'bags'}
                       />
                     </details>
                   )}
+                  {isCustomizable(item) && <OrderReview item={item} onChange={(next) => updateItem(item.id, next)} />}
                   {errorItemId === item.id && submitError && <p className="form-error" role="alert" tabIndex={-1} ref={errorRef}>{submitError}</p>}
                   <div className="checkout-line-total">
                     <div className="cart-controls">

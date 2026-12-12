@@ -6,6 +6,7 @@ import { openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
 import { parseCustomQuantity } from '@/lib/custom-order';
 import FancySelect from './FancySelect';
+import { NAME_WAIVER, NAME_WAIVER_LABEL } from '@/lib/design-options';
 
 const customProduct = {
   id: 'custom-order',
@@ -40,9 +41,11 @@ export default function CustomPage() {
       id: `custom-${crypto.randomUUID()}`,
       quantity,
       personalization: details,
+      reviewed: true,
       custom_details: { ...draft, quantity: String(quantity) },
     }]);
     setDraft(emptyDraft);
+    event.target.reset();
     openBag();
   };
 
@@ -82,6 +85,10 @@ export default function CustomPage() {
         <label>Personalization<input value={draft.personalization} onChange={(event) => setDraft({ ...draft, personalization: event.target.value })} placeholder="Names, monogram, wording" /></label>
         <label>Needed by<input type="date" min={new Date().toISOString().slice(0, 10)} value={draft.neededBy} onChange={(event) => setDraft({ ...draft, neededBy: event.target.value })} /></label>
         <label>Project details<textarea required value={draft.details} onChange={(event) => setDraft({ ...draft, details: event.target.value })} placeholder="Tell me about your idea, inspiration, or anything else I should know." /></label>
+        <label className="name-confirm">
+          <input className="name-confirm-check" type="checkbox" required />
+          <span className="name-confirm-copy"><strong>{NAME_WAIVER_LABEL}</strong><small>{NAME_WAIVER}</small></span>
+        </label>
         <button className="studio-primary" type="submit">Add custom piece to bag</button>
       </form>
     </main>

@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import { GeoAlt } from 'react-bootstrap-icons';
 import FavoritesCarousel from './FavoritesCarousel';
-import InstagramReel from './InstagramReel';
 import StoreImage from './StoreImage';
-import { getPublicInstagram, getPublicProducts, getPublicWebsite } from '@/lib/public-data';
+import { getPublicProducts, getPublicWebsite } from '@/lib/public-data';
+import { INSTAGRAM_PROFILE, INSTAGRAM_USERNAME } from '@/lib/instagram-profile';
+import images from '@/lib/generated-images.json';
+
+// Hand-picked, not a live feed: the pictures are whatever is in public/images/instagram/.
+const instagramPhotos = Object.keys(images).filter((src) => src.startsWith('/images/instagram/')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 import { FAVORITE_SLUGS, SHOP_HUB, categoryIds, basePrice, priceLabel, productHref } from '@/lib/catalog';
 
 export default async function Home() {
-  const [instagram, products, website] = await Promise.all([
-    getPublicInstagram(),
+  const [products, website] = await Promise.all([
     getPublicProducts(),
     getPublicWebsite(),
   ]);
@@ -54,10 +57,10 @@ export default async function Home() {
 
       <section className="home-steps">
         <h2 className="script">How it works</h2>
-        <details open><summary>Choose your piece</summary><p>Pick from the shop, or send me your own idea.</p></details>
-        <details><summary>Make it yours</summary><p>Tell me the names or initials and the colors you love.</p></details>
-        <details><summary>Review and pay</summary><p>I review your order and send a Venmo request. Stitching starts once it’s paid.</p></details>
-        <details><summary>Stitched with care</summary><p>I embroider your piece, then {website?.info?.pickupEnabled ? 'ship it or have it ready for pickup' : 'send it your way'}.</p></details>
+        <details open><summary>Choose your piece</summary><p>Browse our collection and find something special. From sweet baby essentials to thoughtful gifts, choose the piece you’d love to make your own.</p></details>
+        <details><summary>Make it yours</summary><p>Choose your embroidery details from the drop-downs on the listings. From fonts to thread colors, these touches make it perfect for you.</p></details>
+        <details><summary>Review and pay</summary><p>Double-check your selections and add your pieces to the cart. Once you have completed checkout, Anna will review and accept your order. All turnaround times start once the payment is received.</p></details>
+        <details><summary>Stitched with care</summary><p>Each order is thoughtfully and carefully embroidered to your specifications, with extra attention to the little details. Soon your personalized piece will be headed your way. Our turnaround time does not include shipping, so please be mindful of this before placing an order. Rush options are available upon request.</p></details>
       </section>
 
       {favorites.length > 0 && (
@@ -117,7 +120,24 @@ export default async function Home() {
         </section>
       )}
 
-      <InstagramReel posts={instagram.posts} />
+      <section className="feature-reel" id="instagram">
+        <p className="eyebrow">INSTAGRAM</p>
+        <h2><a href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer">@{INSTAGRAM_USERNAME}</a></h2>
+        {instagramPhotos.length > 0 ? (
+          <div className="reel">
+            {instagramPhotos.map((src) => (
+              <a className="reel-item" key={src} href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="See more on Instagram">
+                <StoreImage src={src} alt="" sizes="(min-width: 750px) 25vw, 50vw" />
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div className="instagram-empty-copy">
+            <p>New stitches land here first.</p>
+            <a className="outline-button" href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer">Follow on Instagram</a>
+          </div>
+        )}
+      </section>
     </main>
   );
 }

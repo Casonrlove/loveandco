@@ -35,13 +35,13 @@ export default function Contact({ order = '' }) {
       <div className="page-intro">
         <p className="eyebrow">SAY HELLO</p>
         <h1>Contact</h1>
-        <p>Have a custom project in mind or a question about an order? I’d love to hear from you.</p>
+        <p>Have a custom project in mind or a question about an order? I’d love to hear from you. Please give me 24–48 hours for a response.</p>
       </div>
       {sent ? (
         <div className="auth-card" role="status">
           <p className="eyebrow">MESSAGE SENT</p>
           <h2>Thank you — I’ll be in touch soon.</h2>
-          <p className="helper">I usually reply within a day. In the meantime, <Link href="/shop">browse the shop</Link>.</p>
+          <p className="helper">Please give me 24–48 hours for a response. In the meantime, <Link href="/shop">browse the shop</Link>.</p>
         </div>
       ) : (
         <form className="order-form contact-form" onSubmit={submit}>
