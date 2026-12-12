@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { preload } from 'react-dom';
-import { Clock, GeoAlt, Heart } from 'react-bootstrap-icons';
+import { Clock, GeoAlt } from 'react-bootstrap-icons';
 import FavoritesCarousel from './FavoritesCarousel';
 import InstagramReel from './InstagramReel';
 import StoreImage from './StoreImage';
@@ -39,7 +39,6 @@ export default async function Home() {
       </section>
 
       <ul className="trust-strip">
-        <li><Heart aria-hidden="true" /> Hand-embroidered with care</li>
         <li><Clock aria-hidden="true" /> <TurnaroundNote compact /></li>
         {website?.info?.pickupEnabled && <li><GeoAlt aria-hidden="true" /> Local pickup available</li>}
       </ul>
