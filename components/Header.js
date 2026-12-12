@@ -17,6 +17,7 @@ const links = [
   { href: '/shop', label: 'Collections' },
   { href: '/custom', label: 'Custom' },
   { href: '/contact', label: 'Contact' },
+  { href: '/shop-info', label: 'Shop Info' },
 ];
 
 function linkIsActive(pathname, href) {
