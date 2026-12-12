@@ -14,7 +14,8 @@ export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://loveandco.vercel.app'),
   title: { default: 'Love & Co. Embroidery', template: '%s · Love & Co. Embroidery' },
   description: 'Custom embroidered keepsakes, made with care.',
-  openGraph: { siteName: 'Love & Co. Embroidery', type: 'website', images: ['/images/homepage.jpg'] },
+  openGraph: { siteName: 'Love & Co. Embroidery', type: 'website', images: [{ url: '/og-logo.png', width: 1200, height: 630, alt: 'Love & Co. Embroidery' }] },
+  twitter: { card: 'summary_large_image', images: ['/og-logo.png'] },
 };
 
 export const viewport = {
