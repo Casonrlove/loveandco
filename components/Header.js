@@ -4,7 +4,7 @@ import BagDrawer from './BagDrawer';
 import StoreImage from './StoreImage';
 
 import { useEffect, useRef, useState } from 'react';
-import { Bag, ChevronDown, List, Person, X } from 'react-bootstrap-icons';
+import { Bag, ChevronDown, ChevronLeft, ChevronRight, List, Person, X } from 'react-bootstrap-icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { openBag } from '@/lib/cart';
@@ -34,6 +34,7 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
   const itemCount = cart.reduce((count, item) => count + item.quantity, 0);
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [slide, setSlide] = useState(0);
   const shopMenu = useRef(null);
   const [turnaroundLabel, setTurnaroundLabel] = useState('Custom-made with care');
 
@@ -64,12 +65,20 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
     return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
   }, [shopOpen]);
 
-  const message = (!ordersOpen && pausedMessage) || announcement || `${turnaroundLabel} · Shipping time not included`;
+  // One announcement per line; the paused message replaces them all while orders are closed.
+  const lines = (!ordersOpen && pausedMessage) ? [pausedMessage] : String(announcement || '').split('\n').map((line) => line.trim()).filter(Boolean);
+  const slides = lines.length ? lines : [`${turnaroundLabel} · Shipping time not included`];
+  const message = slides[slide % slides.length];
+  const step = (by) => setSlide((value) => (value + by + slides.length) % slides.length);
   const showCount = ready && itemCount > 0;
 
   return (
     <>
-    <p className="announce">{message}</p>
+    <div className="announce" role="region" aria-label="Shop announcements">
+      {slides.length > 1 && <button type="button" aria-label="Previous announcement" onClick={() => step(-1)}><ChevronLeft aria-hidden="true" /></button>}
+      <p aria-live="polite">{message}</p>
+      {slides.length > 1 && <button type="button" aria-label="Next announcement" onClick={() => step(1)}><ChevronRight aria-hidden="true" /></button>}
+    </div>
     <header className="site-header">
       <div className="site-bar">
         <div className="header-left">

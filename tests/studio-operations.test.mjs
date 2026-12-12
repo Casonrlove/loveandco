@@ -9,7 +9,7 @@ test('Studio quotes recalculate totals and reject cross-order items and sensitiv
 });
 test('Website pause needs a clear message and bounded plain text', () => {
   assert.equal(validateWebsiteSettings({ ordersOpen: false, announcement: ' Hello ', pausedMessage: 'Back Monday' }).announcement, 'Hello');
-  for (const input of [{ ordersOpen: 'false', announcement: '', pausedMessage: '' }, { ordersOpen: false, announcement: '', pausedMessage: '' }, { ordersOpen: true, announcement: 'x'.repeat(301), pausedMessage: '' }]) assert.throws(() => validateWebsiteSettings(input));
+  for (const input of [{ ordersOpen: 'false', announcement: '', pausedMessage: '' }, { ordersOpen: false, announcement: '', pausedMessage: '' }, { ordersOpen: true, announcement: 'x'.repeat(1001), pausedMessage: '' }]) assert.throws(() => validateWebsiteSettings(input));
 });
 test('Exports neutralize formulas and escape quotes', () => {
   for (const value of ['=SUM(A1)', ' +1', '@cmd', '\t=cmd', '-1']) assert.ok(csvCell(value).startsWith('"\''));

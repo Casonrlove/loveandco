@@ -157,13 +157,19 @@ h1, h2, h3, .shop-intro h1, .catalog-hero h1, .studio-hero h1, .auth-card h2, .a
 /* Header */
 .site-header { background: var(--tan); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
 .announce {
+  align-items: center;
   background: var(--blue);
   color: var(--blue-ink);
+  display: flex;
   font-size: var(--text-xs);
+  gap: var(--space-2);
+  justify-content: center;
   margin: 0;
   padding: var(--space-2) var(--space-4);
   text-align: center;
 }
+.announce p { margin: 0; }
+.announce button { background: none; border: 0; color: inherit; cursor: pointer; display: inline-flex; flex: none; padding: var(--space-1); }
 .site-bar {
   align-items: center;
   display: grid;
