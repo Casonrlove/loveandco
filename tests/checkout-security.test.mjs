@@ -63,3 +63,17 @@ test('clothing needs a valid size and it is saved on the order line', () => {
   assert.equal(items[0].custom_details.sizeLabel, 'XX-Large');
   assert.match(items[0].personalization, /Size: XX-Large/);
 });
+
+test('the bubbles use baby sizes, not adult sizes', () => {
+  const bubble = { id: 'cb', slug: 'custom-sweatshirt-bubble', name: 'Custom Sweatshirt Bubble', active: true, category: 'baby', item_price: 38, embroidery_price: 10, design_minutes: 15, stitch_minutes: 30 };
+  assert.throws(() => resolveCheckoutOrder([{ id: 'cb', quantity: 1, size: 'xl' }], [bubble]), { status: 400 });
+  assert.throws(() => resolveCheckoutOrder([{ id: 'cb', quantity: 1 }], [bubble]), { status: 400 });
+  const { items } = resolveCheckoutOrder([{ id: 'cb', quantity: 1, size: '18m' }], [bubble]);
+  assert.equal(items[0].custom_details.sizeLabel, '18M');
+});
+
+test('the short sleeve bubble (airplane-bubble) also needs a baby size', () => {
+  const bubble = { id: 'ab', slug: 'airplane-bubble', name: 'Short Sleeve Bubble', active: true, category: 'baby', item_price: 32, embroidery_price: 10, design_minutes: 15, stitch_minutes: 30 };
+  assert.throws(() => resolveCheckoutOrder([{ id: 'ab', quantity: 1 }], [bubble]), { status: 400 });
+  assert.equal(resolveCheckoutOrder([{ id: 'ab', quantity: 1, size: '3t' }], [bubble]).items[0].custom_details.sizeLabel, '3T');
+});

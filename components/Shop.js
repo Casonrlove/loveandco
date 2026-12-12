@@ -11,7 +11,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
 import { lineProductId, openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
-import { needsSize, validateDesignItem } from '@/lib/design-options';
+import { needsSize, sizeOptionsFor, validateDesignItem } from '@/lib/design-options';
 import DesignFields, { SizePills, designDraftFor, emptyDesignDraft } from './DesignFields';
 import FancySelect from './FancySelect';
 import FavoritesCarousel from './FavoritesCarousel';
@@ -186,7 +186,7 @@ function ShopContent({ category, productKey, products }) {
 
   const designSection = (product) => (
     <>
-      {needsSize(product) && <SizePills value={designDraft.size} onChange={(size) => setDesignDraft({ ...designDraft, size })} />}
+      {needsSize(product) && <SizePills value={designDraft.size} options={sizeOptionsFor(product)} onChange={(size) => setDesignDraft({ ...designDraft, size })} />}
       {designOptions(product)}
     </>
   );

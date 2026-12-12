@@ -1,6 +1,6 @@
 'use client';
 
-import { BUNDLE_THEME_OPTIONS, COLOR_OPTIONS, MONOGRAM_OPTIONS, MONOGRAM_ORDER_NOTE, NAME_MAX, NAPKIN_COLOR_OPTIONS, NAPKIN_EXTRA_COLOR_NOTE, NAME_SPELLING_NOTE, NAME_WAIVER_LABEL, PLACEMENT_OPTIONS, SIZE_OPTIONS, formatThreeLetterMonogram, letterOnly, requiresCustomization } from '@/lib/design-options';
+import { BUNDLE_THEME_OPTIONS, COLOR_OPTIONS, MONOGRAM_OPTIONS, MONOGRAM_ORDER_NOTE, NAME_MAX, NAPKIN_COLOR_OPTIONS, NAPKIN_EXTRA_COLOR_NOTE, NAME_SPELLING_NOTE, NAME_WAIVER_LABEL, PLACEMENT_OPTIONS, formatThreeLetterMonogram, letterOnly, requiresCustomization } from '@/lib/design-options';
 import { useId } from 'react';
 import FancySelect from './FancySelect';
 
@@ -40,8 +40,8 @@ function OptionPills({ legend, value, options, onChange }) {
   );
 }
 
-export function SizePills({ value, onChange }) {
-  return <OptionPills legend="Size" value={value || ''} options={SIZE_OPTIONS} onChange={onChange} />;
+export function SizePills({ value, options, onChange }) {
+  return <OptionPills legend="Size" value={value || ''} options={options} onChange={onChange} />;
 }
 
 export function applyDesignPatch(item, patch) {
