@@ -43,8 +43,8 @@ export default async function Home() {
         <StoreImage src="/images/about-couple.jpg" alt="Anna and Cason Love, the family behind Love & Co." sizes="(min-width: 800px) 30rem, 100vw" />
         <div>
           <p className="caps">Welcome to</p>
-          <h2 className="script">Love &amp; Co.</h2>
-          <p><strong>Hi there, I’m Anna</strong></p>
+          <h2 className="script">The Love &amp; Co</h2>
+          <h2 className="script">Collective</h2>
           <p>The heart and hands behind Love &amp; Co. Embroidery.</p>
           <p>What started as a love for thoughtful details and meaningful keepsakes has grown into a small business dedicated to creating custom embroidered pieces that feel personal, timeless, and made just for you.</p>
           <p>When I’m not behind the embroidery machine, you’ll usually find me sipping on a good cup of coffee, baking something in my kitchen, or soaking up time with the people I love most. I’m inspired by slow moments, soft colors, and the beauty found in simple, intentional details.</p>
