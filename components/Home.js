@@ -28,7 +28,7 @@ export default async function Home() {
       <section className="home-intro">
         <div className="scallop">
           <h1 className="script">The Love &amp; Co.<br />Collective</h1>
-          <p className="caps">Custom embroidered keepsakes, made with care</p>
+          <p className="caps">Personalized embroidered keepsakes, made with care</p>
           <Link href="/shop" className="soft-button">Shop the collections</Link>
           <Link href="/custom" className="outline-button">Start a custom piece</Link>
         </div>
