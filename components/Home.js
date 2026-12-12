@@ -45,10 +45,12 @@ export default async function Home() {
           <p className="caps">Welcome to</p>
           <h2 className="script">The Love &amp; Co</h2>
           <h2 className="script">Collective</h2>
-          <p>The heart and hands behind Love &amp; Co. Embroidery.</p>
-          <p>What started as a love for thoughtful details and meaningful keepsakes has grown into a small business dedicated to creating custom embroidered pieces that feel personal, timeless, and made just for you.</p>
-          <p>When I’m not behind the embroidery machine, you’ll usually find me sipping on a good cup of coffee, baking something in my kitchen, or soaking up time with the people I love most. I’m inspired by slow moments, soft colors, and the beauty found in simple, intentional details.</p>
-          <p>At Love &amp; Co. Embroidery, it’s always about the little things, because those are the ones that matter most. Every piece is created with care, creativity, and a whole lot of love, so it feels just as special as the moment it’s meant for.</p>
+          <p>I’m Anna Love, the face behind The Love &amp; Co. Collective, and I’m so excited to have you here!</p>
+          <p>As a soon-to-be boy mom, I’ve found a newfound love for all things baby and kids, especially the sweet, thoughtful details that make each piece feel extra special. From timeless little outfits to personalized keepsakes, I’ve always loved the charm of the little things.</p>
+          <p>What started as a love for embroidery and thoughtful personalization has grown into something even sweeter. I’m so excited to bring together a collection of darling baby and children’s pieces, beautiful embroidery, and meaningful keepsakes that can be treasured for years to come.</p>
+          <p>Thank you for supporting my small business and allowing The Love &amp; Co. Collective to be a small part of your biggest moments.</p>
+          <p>I’m so happy you’re here!</p>
+          <p>With love,<br />Anna</p>
         </div>
       </section>
 
