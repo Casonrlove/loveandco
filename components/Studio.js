@@ -557,6 +557,10 @@ export default function Studio({ initialOrders, initialProducts, initialSettings
                   <div>
                     <strong>{product.name}</strong>
                     <p>{CATEGORIES.find((category) => category.id === product.category)?.name} · ${itemTotal(product).toFixed(2)} · {product.design_minutes}m / {product.stitch_minutes}m · {product.active ? 'live' : 'hidden'}</p>
+                    <div className="product-thumbs" aria-label={`Photos used for ${product.name}`}>
+                      {(product.photo_paths?.length ? product.photo_paths : [product.image]).map((photo, index) => <StoreImage key={photo} src={photo} alt={index === 0 ? 'Cover photo' : `Photo ${index + 1}`} sizes="44px" />)}
+                      <small>{product.photo_paths?.length ? `${product.photo_paths.length} photo${product.photo_paths.length > 1 ? 's' : ''}, first is the cover` : 'Stock photo. Edit to add your own'}</small>
+                    </div>
                     <div className="order-actions">
                       <button type="button" onClick={() => loadProductDraft(product)}>Edit</button>
                       <button type="button" onClick={() => loadProductDraft({ ...product, id: undefined, name: `${product.name} copy`, slug: '', active: false })}>Duplicate</button>

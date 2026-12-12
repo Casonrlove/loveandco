@@ -1425,3 +1425,10 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 .nav-dropdown { background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem; box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 12%); display: grid; left: 50%; min-width: 13rem; padding: var(--space-2); position: absolute; top: 100%; transform: translateX(-50%); z-index: 5; }
 .nav-dropdown a { border-radius: 0.3rem; letter-spacing: 0.06em; padding: var(--space-2) var(--space-3); }
 @media (max-width: 899px) { .nav-menu { text-align: center; } .nav-dropdown { box-shadow: none; position: static; transform: none; } }
+
+.product-thumbs { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .5rem 0; }
+.product-admin-list .product-thumbs img { width: 44px; height: 44px; border-radius: .5rem; }
+.product-thumbs img:first-child { outline: 2px solid var(--navy, #3a6186); }
+.product-thumbs small { flex-basis: 100%; opacity: .75; }
+.studio-dropzone { border: 2px dashed #9bb4cf; border-radius: 1rem; padding: var(--space-5, 1.25rem); text-align: center; cursor: pointer; }
+.studio-dropzone:hover { background: #eef4fb; }
