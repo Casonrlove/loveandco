@@ -1370,7 +1370,7 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 .home-page { background: var(--surface); }
 .home-page h2.script { font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 400; margin: 0 0 var(--space-5); text-align: center; }
 
-.home-intro { background-color: #fff; background-image: url('/images/home-stripes.jpg'); background-size: 200px auto; background-repeat: repeat; padding: var(--space-7) var(--space-4); text-align: center; }
+.home-intro { background-color: #faf7f1; background-image: url('/images/home-stripes.jpg'); background-size: 170px auto; background-repeat: repeat; padding: var(--space-7) var(--space-4); text-align: center; }
 /* Scallops: a row of ringed circles around the edge, with the middle painted over. */
 .scallop {
   --r: 18px;
