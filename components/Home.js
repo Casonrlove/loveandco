@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { Clock, GeoAlt } from 'react-bootstrap-icons';
+import { GeoAlt } from 'react-bootstrap-icons';
 import FavoritesCarousel from './FavoritesCarousel';
 import InstagramReel from './InstagramReel';
 import StoreImage from './StoreImage';
-import TurnaroundNote from './TurnaroundNote';
 import { getPublicInstagram, getPublicProducts, getPublicWebsite } from '@/lib/public-data';
 import { FAVORITE_SLUGS, SHOP_HUB, categoryIds, basePrice, priceLabel, productHref } from '@/lib/catalog';
 
@@ -34,10 +33,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <ul className="trust-strip">
-        <li><Clock aria-hidden="true" /> <TurnaroundNote compact /></li>
-        {website?.info?.pickupEnabled && <li><GeoAlt aria-hidden="true" /> Local pickup available</li>}
-      </ul>
+      {website?.info?.pickupEnabled && <ul className="trust-strip">
+        <li><GeoAlt aria-hidden="true" /> Local pickup available</li>
+      </ul>}
 
       <section className="home-welcome">
         <StoreImage src="/images/about-couple.jpg" alt="Anna and Cason Love, the family behind Love & Co." sizes="(min-width: 800px) 30rem, 100vw" />

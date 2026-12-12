@@ -16,7 +16,6 @@ import DesignFields, { SizePills, designDraftFor, emptyDesignDraft } from './Des
 import FancySelect from './FancySelect';
 import FavoritesCarousel from './FavoritesCarousel';
 import ProductGallery from './ProductGallery';
-import TurnaroundNote from './TurnaroundNote';
 
 export default function Shop(props) {
   const pathname = usePathname();
@@ -290,7 +289,6 @@ function ShopContent({ category, productKey, products }) {
                     ? addonPicker(activeProduct)
                     : headlinePrice(activeProduct)}
               {designSection(activeProduct)}
-              <TurnaroundNote />
               <div className="item-cta">
                 {designError && <p className="form-error" role="alert">{designError}</p>}
                 <button className={`studio-primary${justAdded ? ' is-saved' : ''}`} type="button" onClick={() => addToCart(activeProduct, designDraft)}>{justAdded ? 'Added to bag' : 'Add to bag'}</button>
@@ -317,7 +315,6 @@ function ShopContent({ category, productKey, products }) {
             <p className="eyebrow">THE LOVE & CO. SHOP</p>
             <h1>Personal pieces, <i>made for your people.</i></h1>
             <p>Choose a collection, make it yours, and I’ll carefully bring it to life.</p>
-            <TurnaroundNote />
           </section>
           <section className="shop-products shop-hub">
             {SHOP_HUB.map(hubCard)}
@@ -330,7 +327,6 @@ function ShopContent({ category, productKey, products }) {
             <p className="eyebrow">THE LOVE & CO. SHOP</p>
             <h1>{activeCategory.name}</h1>
             <p>{activeCategory.detail}</p>
-            <TurnaroundNote />
           </section>
           <section className="catalog-controls">
             {visibleProducts.length > 0 && <p>{visibleProducts.length} {visibleProducts.length === 1 ? 'piece' : 'pieces'}</p>}

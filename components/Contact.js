@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import PhoneInput from './PhoneInput';
-import TurnaroundNote from './TurnaroundNote';
 
 export default function Contact({ order = '' }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,7 +36,6 @@ export default function Contact({ order = '' }) {
         <p className="eyebrow">SAY HELLO</p>
         <h1>Contact</h1>
         <p>Have a custom project in mind or a question about an order? I’d love to hear from you.</p>
-        <TurnaroundNote />
       </div>
       {sent ? (
         <div className="auth-card" role="status">

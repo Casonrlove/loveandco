@@ -158,8 +158,8 @@ export default function AccountClient({ profile, orders }) {
                     <Link href={`/contact?order=${order.id.slice(0, 8)}`}>Question about this order</Link>
                   </div>
                   <div className="completion">
-                    <span>Promised</span>
-                    <strong>{order.promised_on ? formatDate(order.promised_on) : 'After payment'}</strong>
+                    <span>Expected ship date</span>
+                    <strong>{order.promised_on && order.fulfillment_status !== 'pending_review' ? formatDate(order.promised_on) : 'After I approve your order'}</strong>
                   </div>
                 </article>
               ))}

@@ -10,7 +10,6 @@ import { usePathname } from 'next/navigation';
 import { openBag } from '@/lib/cart';
 import { SHOP_COLLECTIONS } from '@/lib/catalog';
 import { useCart } from '@/lib/use-cart';
-import { fetchTurnaround } from '@/lib/turnaround-client';
 
 const links = [
   { href: '/', label: 'Home' },
@@ -36,13 +35,6 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
   const [shopOpen, setShopOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const shopMenu = useRef(null);
-  const [turnaroundLabel, setTurnaroundLabel] = useState('Custom-made with care');
-
-  useEffect(() => {
-    let active = true;
-    fetchTurnaround().then((value) => { if (active && value?.label) setTurnaroundLabel(value.label); });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -67,18 +59,18 @@ export default function Header({ announcement, ordersOpen = true, pausedMessage 
 
   // One announcement per line; the paused message replaces them all while orders are closed.
   const lines = (!ordersOpen && pausedMessage) ? [pausedMessage] : String(announcement || '').split('\n').map((line) => line.trim()).filter(Boolean);
-  const slides = lines.length ? lines : [`${turnaroundLabel} · Shipping time not included`];
-  const message = slides[slide % slides.length];
+  const slides = lines;
+  const message = slides[slide % Math.max(slides.length, 1)];
   const step = (by) => setSlide((value) => (value + by + slides.length) % slides.length);
   const showCount = ready && itemCount > 0;
 
   return (
     <>
-    <div className="announce" role="region" aria-label="Shop announcements">
+    {slides.length > 0 && <div className="announce" role="region" aria-label="Shop announcements">
       {slides.length > 1 && <button type="button" aria-label="Previous announcement" onClick={() => step(-1)}><ChevronLeft aria-hidden="true" /></button>}
       <p aria-live="polite">{message}</p>
       {slides.length > 1 && <button type="button" aria-label="Next announcement" onClick={() => step(1)}><ChevronRight aria-hidden="true" /></button>}
-    </div>
+    </div>}
     <header className="site-header">
       <div className="site-bar">
         <div className="header-left">

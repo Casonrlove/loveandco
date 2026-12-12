@@ -14,7 +14,7 @@ function customerMessage(order, patch) {
   if (patch.payment_status === 'refunded') return 'I’ve sent your Venmo refund. Reply to this email if you don’t see it.';
   if (patch.fulfillment_status === 'complete') return 'Your order is complete. Thank you for supporting Love & Co.';
   if (patch.payment_status === 'requested') return 'I’ve sent your Venmo request. Stitching starts once it’s paid.';
-  if (patch.payment_status === 'paid') return `Your payment is confirmed, thank you. Your order is on my calendar${order.promised_on ? ` to be finished around ${formatDate(order.promised_on)}` : ''}.`;
+  if (patch.payment_status === 'paid') return `Your payment is confirmed, thank you. Your order is on my calendar${order.promised_on && order.fulfillment_status !== 'pending_review' ? ` to be finished around ${formatDate(order.promised_on)}` : ''}.`;
   if (patch.fulfillment_status === 'started') return 'I’ve started stitching your order. I’ll email you again when it’s finished.';
   if (patch.fulfillment_status === 'shipped') {
     // The tracking link rides on the email's action button.

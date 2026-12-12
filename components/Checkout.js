@@ -13,7 +13,6 @@ import { sizeSummary, summarizeDesign, validateDesignItem } from '@/lib/design-o
 import AddressFields from './AddressFields';
 import DesignFields from './DesignFields';
 import PhoneInput from './PhoneInput';
-import TurnaroundNote from './TurnaroundNote';
 
 export default function Checkout({ user, website }) {
   const [cart, setCart, ready] = useCart();
@@ -132,7 +131,6 @@ export default function Checkout({ user, website }) {
           )}
           {submitted.email && <p>A receipt was sent to {submitted.email}.</p>}
           {submitted.warning && <p className="form-error" role="status">{submitted.warning}</p>}
-          <TurnaroundNote />
           <p>I’ll review your details and send a Venmo request. Stitching starts once it’s paid. You can <Link href={user ? '/account' : '/login?mode=signup&next=/account'}>follow status from your account</Link> if you used the same email. Questions? <Link href="/contact">Contact me</Link>.</p>
           <Link href="/shop" className="soft-button" onClick={() => { try { sessionStorage.removeItem('loveandco-order'); } catch {} }}>Continue shopping</Link>
         </section>
@@ -163,7 +161,6 @@ export default function Checkout({ user, website }) {
           <li>I review it and send a Venmo request</li>
           <li>Stitching starts once that’s paid</li>
         </ol>
-        <TurnaroundNote />
       </section>
 
       <form className="checkout-grid" onSubmit={submitOrder}>

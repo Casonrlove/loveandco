@@ -6,7 +6,6 @@ import { openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
 import { parseCustomQuantity } from '@/lib/custom-order';
 import FancySelect from './FancySelect';
-import TurnaroundNote from './TurnaroundNote';
 
 const customProduct = {
   id: 'custom-order',
@@ -53,7 +52,6 @@ export default function CustomPage() {
         <p className="eyebrow">MADE JUST FOR YOU</p>
         <h1>Custom</h1>
         <p>Tell me what you’re dreaming up. I’ll review it and send a quote before anything is stitched.</p>
-        <TurnaroundNote />
       </section>
 
       <form className="order-form custom-page-form" onSubmit={addCustomToCart}>

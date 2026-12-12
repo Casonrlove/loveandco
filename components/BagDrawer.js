@@ -10,7 +10,6 @@ import { useCart } from '@/lib/use-cart';
 import { useModalFocus } from '@/lib/use-modal-focus';
 import Reveal from './Reveal';
 import StoreImage from './StoreImage';
-import TurnaroundNote from './TurnaroundNote';
 
 export default function BagDrawer() {
   const [open, setOpen] = useState(false);
@@ -89,7 +88,6 @@ export default function BagDrawer() {
             </div>
             <small>Estimated before shipping. I send a Venmo request after I review your order.</small>
             {hasCustomItem && <small>Custom pieces are quoted after review and are not in this subtotal.</small>}
-            <TurnaroundNote compact />
             <Link className="studio-primary" href="/checkout" onClick={close}>Continue to checkout</Link>
           </>
         )}
