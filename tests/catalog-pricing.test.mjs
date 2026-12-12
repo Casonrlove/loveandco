@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addonTotal, cartTotal, designFee, lineTotal, napkinUnitPrice, orderDesignFee, priceLabel, productImages } from '../lib/catalog.js';
+import { addonTotal, cartTotal, designFee, lineTotal, napkinUnitPrice, orderDesignFee, priceLabel, productImages, categoryIds, SHOP_HUB } from '../lib/catalog.js';
 
 test('wedding napkin unit prices follow quantity tiers', () => {
   assert.equal(napkinUnitPrice(10), 12);
@@ -84,4 +84,10 @@ test('every collection has a story with a photo that ships in public/', async ()
     assert.ok(category.story?.heading && category.story?.body, `${category.id} story`);
     assert.ok(existsSync(`public${category.story.image}`), `${category.id} story image`);
   }
+});
+
+test('Baby Bundles are merged into the Little Loves collection', () => {
+  assert.deepEqual(categoryIds('baby'), ['baby', 'baby-bundles']);
+  assert.equal(SHOP_HUB.find((item) => item.id === 'baby').name, 'Little Loves');
+  assert.equal(SHOP_HUB.some((item) => item.id === 'baby-bundles'), false);
 });

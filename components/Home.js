@@ -7,7 +7,7 @@ import StoreImage from './StoreImage';
 import TurnaroundNote from './TurnaroundNote';
 import generatedImages from '@/lib/generated-images.json';
 import { getPublicInstagram, getPublicProducts, getPublicWebsite } from '@/lib/public-data';
-import { FAVORITE_SLUGS, SHOP_HUB, basePrice, priceLabel, productHref } from '@/lib/catalog';
+import { FAVORITE_SLUGS, SHOP_HUB, categoryIds, basePrice, priceLabel, productHref } from '@/lib/catalog';
 
 export default async function Home() {
   const hero = generatedImages['/images/home-intro-floral.jpg'].src;
@@ -25,7 +25,7 @@ export default async function Home() {
     .filter((product) => product.category === 'baby-bundles')
     .sort((left, right) => (left.sort_order || 0) - (right.sort_order || 0));
   const counts = products.reduce((map, product) => ({ ...map, [product.category]: (map[product.category] || 0) + 1 }), {});
-  const collections = SHOP_HUB.filter((item) => counts[item.id]);
+  const collections = SHOP_HUB.filter((item) => categoryIds(item.id).some((id) => counts[id]));
 
   return (
     <main className="home-page">
@@ -83,7 +83,7 @@ export default async function Home() {
         <h2 className="script">Shop the collections</h2>
         <div className="shop-products shop-hub">
         {collections.map((item) => {
-          const count = counts[item.id];
+          const count = categoryIds(item.id).reduce((sum, id) => sum + (counts[id] || 0), 0);
           return (
             <Link className="product-card" href={item.shopPath} key={item.id}>
               <StoreImage src={item.image} alt={item.name} sizes="(min-width: 1100px) 23vw, (min-width: 640px) 30vw, 46vw" />
@@ -118,7 +118,7 @@ export default async function Home() {
               </Link>
             ))}
           </div>
-          <Link href="/shop/baby-bundles" className="soft-button">Shop baby bundles</Link>
+          <Link href="/shop/baby" className="soft-button">Shop baby bundles</Link>
         </section>
       )}
 

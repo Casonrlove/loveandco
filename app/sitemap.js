@@ -6,6 +6,6 @@ const staticPaths = ['', '/shop', '/shop/custom', '/custom', '/contact', '/shop-
 
 export default async function sitemap() {
   const products = await getPublicProducts();
-  const paths = [...staticPaths, ...CATEGORIES.map((category) => category.shopPath), ...products.map(productHref)];
+  const paths = [...staticPaths, ...CATEGORIES.filter((category) => !category.mergedInto).map((category) => category.shopPath), ...products.map(productHref)];
   return paths.map((path) => ({ url: `${base}${path}`, lastModified: new Date() }));
 }

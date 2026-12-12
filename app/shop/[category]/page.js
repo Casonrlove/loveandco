@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Shop from '@/components/Shop';
 import { CATEGORIES, categoryById } from '@/lib/catalog';
 import { getPublicProducts } from '@/lib/public-data';
@@ -15,7 +15,9 @@ export async function generateMetadata({ params }) {
 
 export default async function ShopCategoryPage({ params }) {
   const { category } = await params;
-  if (!categoryById(category)) notFound();
+  const found = categoryById(category);
+  if (!found) notFound();
+  if (found.mergedInto) permanentRedirect(`/shop/${found.mergedInto}`);
   const products = await getPublicProducts();
   return <Shop category={category} products={products} />;
 }

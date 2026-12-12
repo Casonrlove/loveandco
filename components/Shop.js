@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { Plus, X } from 'react-bootstrap-icons';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
+import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
 import { lineProductId, openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
 import { validateDesignItem } from '@/lib/design-options';
@@ -35,7 +35,8 @@ function ShopContent({ category, productKey, products }) {
   const [justAdded, setJustAdded] = useState(false);
 
   const categoryId = category;
-  const activeCategory = CATEGORIES.find((item) => item.id === categoryId);
+  const rawCategory = CATEGORIES.find((item) => item.id === categoryId);
+  const activeCategory = rawCategory?.mergedInto ? CATEGORIES.find((item) => item.id === rawCategory.mergedInto) : rawCategory;
   const activeProduct = findProduct(products, productKey);
 
   const scrollTop = () => {
@@ -228,9 +229,9 @@ function ShopContent({ category, productKey, products }) {
 
 
   const visibleProducts = useMemo(() => products
-    .filter((item) => item.category === categoryId)
-    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)), [products, categoryId]);
-  const counts = useMemo(() => Object.fromEntries(SHOP_HUB.map((hub) => [hub.id, products.filter((item) => item.category === hub.id).length])), [products]);
+    .filter((item) => categoryIds(activeCategory?.id ?? categoryId).includes(item.category))
+    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)), [products, activeCategory, categoryId]);
+  const counts = useMemo(() => Object.fromEntries(SHOP_HUB.map((hub) => [hub.id, products.filter((item) => categoryIds(hub.id).includes(item.category)).length])), [products]);
   const siblings = activeProduct ? visibleProducts.filter((item) => item.id !== activeProduct.id).slice(0, 3) : [];
   const moreProducts = siblings.length > 0 || !activeProduct ? siblings : FAVORITE_SLUGS
     .map((slug) => products.find((item) => item.slug === slug))

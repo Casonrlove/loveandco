@@ -1,11 +1,11 @@
 import { Envelope, Instagram } from 'react-bootstrap-icons';
 import Link from 'next/link';
-import { SHOP_COLLECTIONS } from '@/lib/catalog';
+import { SHOP_COLLECTIONS, categoryIds } from '@/lib/catalog';
 import { getPublicProducts } from '@/lib/public-data';
 
 export default async function Footer({ info }) {
   const products = await getPublicProducts().catch(() => []);
-  const collections = SHOP_COLLECTIONS.filter((collection) => products.some((product) => product.category === collection.id));
+  const collections = SHOP_COLLECTIONS.filter((collection) => products.some((product) => categoryIds(collection.id).includes(product.category)));
   const email = info?.contactEmail || 'loveandcoembroidery@gmail.com';
   return (
     <footer className="site-footer">
