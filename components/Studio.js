@@ -24,6 +24,7 @@ const emptyProduct = {
   design_minutes: 15,
   stitch_minutes: 30,
   image_path: PRODUCT_IMAGES[0],
+  size_preset: '',
   active: true,
 };
 const workDays = [['Sunday', 0], ['Monday', 1], ['Tuesday', 2], ['Wednesday', 3], ['Thursday', 4], ['Friday', 5], ['Saturday', 6]];
@@ -513,6 +514,7 @@ export default function Studio({ initialOrders, initialProducts, initialSettings
           <section className="studio-panel">
             <div className="panel-heading"><Plus /><div><p className="eyebrow">CATALOG</p><h2>{productDraft.id ? 'Edit shop piece' : 'Add a shop piece'}</h2></div></div>
             <form className="order-form" onSubmit={saveProduct}>
+              <StudioPhotos photos={productDraft.photo_paths || []} onChange={(photos) => setProductDraft({ ...productDraft, photo_paths: photos, image_path: photos[0] || '/images/logo-crest.png' })} />
               <label>Name<input required value={productDraft.name} onChange={(event) => setProductDraft({ ...productDraft, name: event.target.value })} /></label>
               <label>Details<input value={productDraft.detail} onChange={(event) => setProductDraft({ ...productDraft, detail: event.target.value })} /></label>
               <label>Category
@@ -523,24 +525,25 @@ export default function Studio({ initialOrders, initialProducts, initialSettings
                 />
               </label>
               {productDraft.category === 'baby-bundles' && <p className="helper">Shoppers pick The Keepsake, Signature, or Heirloom Bundle. Customization is included. They can add extra outfits ($22), burp cloths ($12), bibs ($12), and paci clips ($6).</p>}
+              <label>Sizes
+                <FancySelect
+                  value={productDraft.size_preset ?? ''}
+                  onChange={(value) => setProductDraft({ ...productDraft, size_preset: value })}
+                  options={[{ value: '', label: 'No sizes' }, { value: 'adult', label: 'Adult: S, M, L, XL, XXL' }, { value: 'baby', label: 'Baby: 6M, 12M, 18M, 2T, 3T' }]}
+                />
+              </label>
               <div className="form-row">
                 <label>Item price<input type="number" min="0" step="0.01" value={productDraft.item_price} onChange={(event) => setProductDraft({ ...productDraft, item_price: event.target.value })} /></label>
                 <label>Design fee<input type="number" min="0" step="0.01" value={productDraft.embroidery_price} onChange={(event) => setProductDraft({ ...productDraft, embroidery_price: event.target.value })} /></label>
               </div>
+              <details>
+                <summary>More options (work time, display order)</summary>
               <div className="form-row">
                 <label>Design minutes<input type="number" min="0" value={productDraft.design_minutes} onChange={(event) => setProductDraft({ ...productDraft, design_minutes: event.target.value })} /></label>
                 <label>Stitch minutes<input type="number" min="0" value={productDraft.stitch_minutes} onChange={(event) => setProductDraft({ ...productDraft, stitch_minutes: event.target.value })} /></label>
               </div>
-              {!productDraft.photo_paths?.length && <label>Photo
-                <FancySelect
-                  value={productDraft.image_path}
-                  onChange={(value) => setProductDraft({ ...productDraft, image_path: value })}
-                  options={PRODUCT_IMAGES.map((image) => ({ value: image, label: image.replace('/images/', '') }))}
-                />
-              </label>}
               <label>Display order<input type="number" min="0" max="100000" value={productDraft.sort_order || 0} onChange={(event) => setProductDraft({ ...productDraft, sort_order: event.target.value })} /></label>
-              <StoreImage className="studio-product-preview" src={productDraft.image_path} alt="Product photo preview" />
-              <StudioPhotos photos={productDraft.photo_paths || []} onChange={(photos) => setProductDraft({ ...productDraft, photo_paths: photos, image_path: photos[0] || '/images/logo-crest.png' })} />
+              </details>
               <button className="studio-primary" type="submit" disabled={busy}>{productDraft.id ? 'Save product' : 'Add to shop'}</button>
               {productDraft.id && <button type="button" className="soft-button" onClick={() => setProductDraft(emptyProduct)}>Cancel editing</button>}
             </form>
@@ -556,7 +559,7 @@ export default function Studio({ initialOrders, initialProducts, initialSettings
                     <p>{CATEGORIES.find((category) => category.id === product.category)?.name} · ${itemTotal(product).toFixed(2)} · {product.design_minutes}m / {product.stitch_minutes}m · {product.active ? 'live' : 'hidden'}</p>
                     <div className="order-actions">
                       <button type="button" onClick={() => loadProductDraft(product)}>Edit</button>
-                      <button type="button" onClick={() => loadProductDraft({ ...product, id: undefined, name: `${product.name} copy`, slug: '', active: false })}>Duplicate draft</button>
+                      <button type="button" onClick={() => loadProductDraft({ ...product, id: undefined, name: `${product.name} copy`, slug: '', active: false })}>Duplicate</button>
                       <button type="button" disabled={busy} onClick={() => updateProduct(product, { active: !product.active })}>{product.active ? 'Hide' : 'Show'}</button>
                       <button className="icon-button" type="button" disabled={busy} onClick={() => removeProduct(product.id)} aria-label={`Delete ${product.name}`}><Trash3 /></button>
                     </div>

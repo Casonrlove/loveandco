@@ -77,3 +77,10 @@ test('the short sleeve bubble (airplane-bubble) also needs a baby size', () => {
   assert.throws(() => resolveCheckoutOrder([{ id: 'ab', quantity: 1 }], [bubble]), { status: 400 });
   assert.equal(resolveCheckoutOrder([{ id: 'ab', quantity: 1, size: '3t' }], [bubble]).items[0].custom_details.sizeLabel, '3T');
 });
+
+test('size_preset on a product overrides the old slug and category rules', async () => {
+  const { sizeOptionsFor } = await import('../lib/design-options.js');
+  assert.equal(sizeOptionsFor({ category: 'clothing', size_preset: '' }), null);
+  assert.equal(sizeOptionsFor({ category: 'home-gift', size_preset: 'baby' })[0].value, '6m');
+  assert.equal(sizeOptionsFor({ category: 'clothing' })[0].value, 's');
+});
