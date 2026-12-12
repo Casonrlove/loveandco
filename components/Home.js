@@ -1,17 +1,13 @@
 import Link from 'next/link';
-import { preload } from 'react-dom';
 import { Clock, GeoAlt } from 'react-bootstrap-icons';
 import FavoritesCarousel from './FavoritesCarousel';
 import InstagramReel from './InstagramReel';
 import StoreImage from './StoreImage';
 import TurnaroundNote from './TurnaroundNote';
-import generatedImages from '@/lib/generated-images.json';
 import { getPublicInstagram, getPublicProducts, getPublicWebsite } from '@/lib/public-data';
 import { FAVORITE_SLUGS, SHOP_HUB, categoryIds, basePrice, priceLabel, productHref } from '@/lib/catalog';
 
 export default async function Home() {
-  const hero = generatedImages['/images/home-intro-floral.jpg'].src;
-  preload(hero, { as: 'image', fetchPriority: 'high' });
   const [instagram, products, website] = await Promise.all([
     getPublicInstagram(),
     getPublicProducts(),
@@ -29,7 +25,7 @@ export default async function Home() {
 
   return (
     <main className="home-page">
-      <section className="home-intro" style={{ backgroundImage: `url(${hero})` }}>
+      <section className="home-intro">
         <div className="scallop">
           <h1 className="script">Love &amp; Co. Embroidery</h1>
           <p className="caps">Custom embroidered keepsakes, made with care</p>
