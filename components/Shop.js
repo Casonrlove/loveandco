@@ -11,8 +11,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
 import { lineProductId, openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
-import { validateDesignItem } from '@/lib/design-options';
-import DesignFields, { designDraftFor, emptyDesignDraft } from './DesignFields';
+import { needsSize, validateDesignItem } from '@/lib/design-options';
+import DesignFields, { SizePills, designDraftFor, emptyDesignDraft } from './DesignFields';
 import FancySelect from './FancySelect';
 import FavoritesCarousel from './FavoritesCarousel';
 import ProductGallery from './ProductGallery';
@@ -67,7 +67,7 @@ function ShopContent({ category, productKey, products }) {
     setDesignError('');
     setCart((items) => {
       if (!extrasWithRequired.wantsDesign && !isPerPersonPackage(product) && !isTieredNapkins(product)) {
-        const existing = items.find((item) => lineProductId(item) === product.id && !item.wantsDesign && !item.isCustom);
+        const existing = items.find((item) => lineProductId(item) === product.id && !item.wantsDesign && !item.isCustom && (item.size || '') === (extras.size || ''));
         if (existing) {
           return items.map((item) => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
         }
@@ -184,7 +184,14 @@ function ShopContent({ category, productKey, products }) {
     );
   };
 
-  const designSection = (product) => {
+  const designSection = (product) => (
+    <>
+      {needsSize(product) && <SizePills value={designDraft.size} onChange={(size) => setDesignDraft({ ...designDraft, size })} />}
+      {designOptions(product)}
+    </>
+  );
+
+  const designOptions = (product) => {
     const required = requiresCustomization(product);
     const fee = designFee(product);
     if (required) {

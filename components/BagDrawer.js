@@ -5,7 +5,7 @@ import { Dash, Plus, X } from 'react-bootstrap-icons';
 import Link from 'next/link';
 import { NAPKIN_MIN_QTY, basePrice, cartTotal, designFee, isPerPersonPackage, isTieredNapkins, lineTotal, orderDesignFee, productImages, summarizeBundleAddons } from '@/lib/catalog';
 import { BAG_OPEN_EVENT } from '@/lib/cart';
-import { summarizeDesign } from '@/lib/design-options';
+import { sizeSummary, summarizeDesign } from '@/lib/design-options';
 import { useCart } from '@/lib/use-cart';
 import { useModalFocus } from '@/lib/use-modal-focus';
 import Reveal from './Reveal';
@@ -59,6 +59,7 @@ export default function BagDrawer() {
                       {summarizeBundleAddons(item) && (
                         <span className="cart-design-fee">{summarizeBundleAddons(item)}</span>
                       )}
+                      {sizeSummary(item) && <span className="cart-design-fee">{sizeSummary(item)}</span>}
                       {item.wantsDesign && summarizeDesign(item) && (
                         <span className="cart-design-fee">{summarizeDesign(item)}</span>
                       )}

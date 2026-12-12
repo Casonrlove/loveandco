@@ -54,3 +54,12 @@ test('design details are dropped when the paid design option is not chosen', () 
   assert.equal(chosen.items[0].embroidery_price, 10);
   assert.notEqual(chosen.items[0].personalization, '');
 });
+
+test('clothing needs a valid size and it is saved on the order line', () => {
+  const sweatshirt = { id: 'sw', slug: 'sw', name: 'Sweatshirt', active: true, category: 'clothing', item_price: 50, embroidery_price: 0, design_minutes: 0, stitch_minutes: 30 };
+  assert.throws(() => resolveCheckoutOrder([{ id: 'sw', quantity: 1 }], [sweatshirt]), { status: 400 });
+  assert.throws(() => resolveCheckoutOrder([{ id: 'sw', quantity: 1, size: 'xxxl' }], [sweatshirt]), { status: 400 });
+  const { items } = resolveCheckoutOrder([{ id: 'sw', quantity: 1, size: '2xl' }], [sweatshirt]);
+  assert.equal(items[0].custom_details.sizeLabel, 'XX-Large');
+  assert.match(items[0].personalization, /Size: XX-Large/);
+});

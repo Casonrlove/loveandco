@@ -9,7 +9,7 @@ import { Dash, Plus } from 'react-bootstrap-icons';
 import { CART_EVENT, NAPKIN_MIN_QTY, addonTotal, basePrice, cartTotal, designFee, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, lineTotal, orderDesignFee, summarizeBundleAddons } from '@/lib/catalog';
 import { useCart } from '@/lib/use-cart';
 import { hasAddressInput, pickAddress, validateAddress } from '@/lib/address';
-import { summarizeDesign, validateDesignItem } from '@/lib/design-options';
+import { sizeSummary, summarizeDesign, validateDesignItem } from '@/lib/design-options';
 import AddressFields from './AddressFields';
 import DesignFields from './DesignFields';
 import PhoneInput from './PhoneInput';
@@ -187,6 +187,7 @@ export default function Checkout({ user, website }) {
                   {!item.isCustom && item.wantsDesign && fee > 0 && (
                     <p className="helper">Custom design · ${fee.toFixed(2)}</p>
                   )}
+                  {sizeSummary(item) && <p className="checkout-design-summary">{sizeSummary(item)}</p>}
                   {(item.wantsDesign || item.isCustom) && summarizeDesign(item) && (
                     <p className="checkout-design-summary">{summarizeDesign(item)}</p>
                   )}
