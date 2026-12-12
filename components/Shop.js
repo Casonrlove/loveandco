@@ -349,13 +349,10 @@ function ShopContent({ category, productKey, products }) {
                   <div>
                     {activeCategory.preorder && <p className="eyebrow">PREORDER</p>}
                     <h2>{product.name}</h2>
-                    <p>{product.detail}</p>
+                    <p className="card-price">{priceLabel(product)}</p>
                   </div>
                 </Link>
-                <div className="product-bottom">
-                  <strong>{priceLabel(product)}</strong>
-                  <button onClick={() => startAdd(product)} type="button">Add to bag <Plus /></button>
-                </div>
+                <button className="card-add" onClick={() => startAdd(product)} type="button">Add to bag</button>
               </article>
             ))}
           </section>
