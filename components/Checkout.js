@@ -9,9 +9,9 @@ import { Dash, Plus } from 'react-bootstrap-icons';
 import { CART_EVENT, NAPKIN_MIN_QTY, addonTotal, basePrice, cartTotal, designFee, isBabyBundle, isMonogramTowel, isPerPersonPackage, isTieredNapkins, needsNameOnly, requiresCustomization, lineTotal, orderDesignFee, summarizeBundleAddons } from '@/lib/catalog';
 import { useCart } from '@/lib/use-cart';
 import { hasAddressInput, pickAddress, validateAddress } from '@/lib/address';
-import { isCustomizable, sizeSummary, summarizeDesign, validateDesignItem } from '@/lib/design-options';
+import { hasLibraryMenus, isCustomizable, sizeSummary, summarizeDesign, validateDesignItem } from '@/lib/design-options';
 import AddressFields from './AddressFields';
-import DesignFields, { OrderReview } from './DesignFields';
+import DesignFields, { NotesField, OrderReview } from './DesignFields';
 import PhoneInput from './PhoneInput';
 
 export default function Checkout({ user, website }) {
@@ -192,6 +192,7 @@ export default function Checkout({ user, website }) {
                     <details className="checkout-edit-design" open={errorItemId === item.id && Boolean(submitError) ? true : undefined}>
                       <summary>Edit design</summary>
                       <DesignFields
+                        libraryMenus={hasLibraryMenus(item)}
                         item={item}
                         onChange={(next) => updateItem(item.id, next)}
                         showTheme={isBabyBundle(item)}
@@ -202,6 +203,7 @@ export default function Checkout({ user, website }) {
                       />
                     </details>
                   )}
+                  {!item.isCustom && <NotesField item={item} onChange={(next) => updateItem(item.id, next)} />}
                   {isCustomizable(item) && <OrderReview item={item} onChange={(next) => updateItem(item.id, next)} />}
                   {errorItemId === item.id && submitError && <p className="form-error" role="alert" tabIndex={-1} ref={errorRef}>{submitError}</p>}
                   <div className="checkout-line-total">

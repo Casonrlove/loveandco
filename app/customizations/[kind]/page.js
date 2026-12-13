@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import StoreImage from '@/components/StoreImage';
-import images from '@/lib/generated-images.json';
+import { caption, libraryFiles } from '@/lib/design-library';
 
 // To add samples, drop pictures into public/images/<kind>/. The file name is the caption
 // ("vine-script.png" shows as "Vine Script").
+// Folders become headings: motifs/boy/animals/lion.png is listed under Boy, then Animals.
 const PAGES = { fonts: 'Fonts', monograms: 'Monograms', motifs: 'Motifs' };
 
 export const dynamicParams = false;
@@ -13,18 +14,27 @@ export async function generateMetadata({ params }) {
   return { title: PAGES[(await params).kind] };
 }
 
-const caption = (file) => file.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-
 export default async function DesignLibraryPage({ params }) {
   const { kind } = await params;
   if (!PAGES[kind]) notFound();
-  const files = Object.keys(images).filter((src) => src.startsWith(`/images/${kind}/`)).map((src) => src.split('/').at(-1))
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-  return <main className="design-library">
+  const base = `/images/${kind}/`;
+  const files = libraryFiles(kind);
+  const sections = {};
+  for (const file of files) {
+    const [section = '', group = ''] = file.split('/').slice(0, -1);
+    sections[section] ??= {};
+    (sections[section][group] ??= []).push(file);
+  }
+  return <main className={`design-library design-library-${kind}`}>
     <p>Don’t see the one you have in mind? Tell me in the notes box when you order, with a link to the design, and I’ll do my best to match it.</p>
     <h1>{PAGES[kind]}</h1>
-    {files.length
-      ? <ul>{files.map((file) => <li key={file}><StoreImage src={`/images/${kind}/${file}`} alt={caption(file)} width={400} height={400} sizes="(min-width: 800px) 25vw, 50vw" /><span>{caption(file)}</span></li>)}</ul>
-      : <p>Samples are coming soon. <Link href="/contact">Ask me</Link> and I’ll send you what’s available.</p>}
+    {files.length === 0 && <p>Samples are coming soon. <Link href="/contact">Ask me</Link> and I’ll send you what’s available.</p>}
+    {Object.entries(sections).map(([section, groups]) => <section key={section}>
+      {section && <h2>{caption(section)}</h2>}
+      {Object.entries(groups).map(([group, names]) => <div key={group}>
+        {group && <h3>{caption(group)}</h3>}
+        <ul>{names.map((file) => <li key={file}><StoreImage src={base + file} alt={caption(file)} width={400} height={400} sizes="(min-width: 800px) 25vw, 50vw" /><span>{caption(file)}</span></li>)}</ul>
+      </div>)}
+    </section>)}
   </main>;
 }

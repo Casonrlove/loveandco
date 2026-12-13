@@ -59,6 +59,7 @@ export default function BagDrawer() {
                         <span className="cart-design-fee">{summarizeBundleAddons(item)}</span>
                       )}
                       {sizeSummary(item) && <span className="cart-design-fee">{sizeSummary(item)}</span>}
+                      {!item.wantsDesign && !item.isCustom && item.extraNotes && <span className="cart-design-fee">Notes: {item.extraNotes}</span>}
                       {item.wantsDesign && summarizeDesign(item) && (
                         <span className="cart-design-fee">{summarizeDesign(item)}</span>
                       )}

@@ -8,14 +8,32 @@ import { Fragment, useMemo, useState } from 'react';
 import { Plus, X } from 'react-bootstrap-icons';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, NAPKIN_QTY_OPTIONS, PACKAGE_ORDER_DESIGN_FEE, PEOPLE_OPTIONS, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isLittleLove, isMonogramTowel, isPerPersonPackage, isTieredNapkins, needsNameOnly, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
+import { ADDON_QTY_OPTIONS, BUNDLE_ADDONS, CATEGORIES, FAVORITE_SLUGS, NAPKIN_MIN_QTY, NAPKIN_ORDER_DESIGN_FEE, PACKAGE_ORDER_DESIGN_FEE, SHOP_HUB, addonTotal, basePrice, designFee, emptyBundleAddons, findProduct, isBabyBundle, isLittleLove, isMonogramTowel, isPerPersonPackage, isTieredNapkins, needsNameOnly, categoryIds, napkinUnitPrice, normalizeBundleAddons, priceLabel, productHref, productImages, requiresCustomization } from '@/lib/catalog';
 import { lineProductId, openBag } from '@/lib/cart';
 import { useCart } from '@/lib/use-cart';
-import { colorOptionsFor, isCustomizable, needsSize, sizeOptionsFor, validateDesignItem } from '@/lib/design-options';
-import DesignFields, { ColorPills, OrderReview, SizePills, applyDesignPatch, designDraftFor, emptyDesignDraft } from './DesignFields';
+import { hasLibraryMenus, colorOptionsFor, isCustomizable, needsSize, sizeOptionsFor, validateDesignItem } from '@/lib/design-options';
+import DesignFields, { ColorPills, NotesField, OrderReview, SizePills, applyDesignPatch, designDraftFor, emptyDesignDraft } from './DesignFields';
 import FancySelect from './FancySelect';
 import FavoritesCarousel from './FavoritesCarousel';
 import ProductGallery from './ProductGallery';
+
+const SHOW_BUNDLE_ADDONS = false; // bundle extras are switched off for now
+
+// 0 means the box is empty while someone is typing; leaving the box applies the minimum.
+function Stepper({ label, value, min = 1, max, onChange }) {
+  return (
+    <div className="quantity-stepper">
+      <span>{label}</span>
+      <div>
+        <button type="button" aria-label={`Fewer: ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+        <input type="number" inputMode="numeric" aria-label={label} min={min} max={max} required value={value || ''}
+          onChange={(event) => onChange(Math.min(max, Math.max(0, Math.floor(Number(event.target.value)))))}
+          onBlur={() => value < min && onChange(min)} />
+        <button type="button" aria-label={`More: ${label}`} disabled={value >= max} onClick={() => onChange(Math.max(min, value + 1))}>+</button>
+      </div>
+    </div>
+  );
+}
 
 export default function Shop(props) {
   const pathname = usePathname();
@@ -36,6 +54,7 @@ function ShopContent({ category, productKey, products }) {
   const [peopleCount, setPeopleCount] = useState(1);
   const [napkinCount, setNapkinCount] = useState(NAPKIN_MIN_QTY);
   const [justAdded, setJustAdded] = useState(false);
+  const [formRound, setFormRound] = useState(0); // remounts the design boxes after Add to bag
   const [addQty, setAddQty] = useState(1);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState('all');
@@ -73,7 +92,7 @@ function ShopContent({ category, productKey, products }) {
     setDesignError('');
     setCart((items) => {
       if (!extrasWithRequired.wantsDesign && !isPerPersonPackage(product) && !isTieredNapkins(product)) {
-        const existing = items.find((item) => lineProductId(item) === product.id && !item.wantsDesign && !item.isCustom && (item.size || '') === (extras.size || '') && (item.itemColor || '') === (extras.itemColor || ''));
+        const existing = items.find((item) => lineProductId(item) === product.id && !item.wantsDesign && !item.isCustom && (item.size || '') === (extras.size || '') && (item.itemColor || '') === (extras.itemColor || '') && (item.extraNotes || '') === (extras.extraNotes || ''));
         if (existing) {
           return items.map((item) => item.id === existing.id ? { ...item, quantity: Math.min(500, item.quantity + addQty) } : item);
         }
@@ -92,6 +111,7 @@ function ShopContent({ category, productKey, products }) {
       }];
     });
     setDesignDraft(designDraftFor(product));
+    setFormRound((round) => round + 1);
     setAddQty(1);
     setAddingProduct(null);
     setJustAdded(true);
@@ -121,13 +141,7 @@ function ShopContent({ category, productKey, products }) {
     return (
       <div className="people-picker">
         <p className="helper">Each person gets one trucker hat and one tote bag.</p>
-        <label>Number of people
-          <FancySelect
-            value={String(peopleCount)}
-            onChange={(value) => setPeopleCount(Number(value) || 1)}
-            options={PEOPLE_OPTIONS}
-          />
-        </label>
+        <Stepper label="Number of people" value={peopleCount} max={20} onChange={setPeopleCount} />
         <p className="item-price">${(total + PACKAGE_ORDER_DESIGN_FEE).toFixed(2)}</p>
         <p className="helper">${each.toFixed(2)} per person · ${PACKAGE_ORDER_DESIGN_FEE.toFixed(2)} design fee once per order</p>
       </div>
@@ -146,7 +160,7 @@ function ShopContent({ category, productKey, products }) {
   };
 
   const addonPicker = (product) => {
-    if (!isBabyBundle(product)) return null;
+    if (!SHOW_BUNDLE_ADDONS || !isBabyBundle(product)) return null;
     const extras = addonTotal({ ...product, bundleAddons: normalizeBundleAddons(designDraft) });
     const bundle = basePrice(product);
     return (
@@ -179,13 +193,7 @@ function ShopContent({ category, productKey, products }) {
     return (
       <div className="people-picker">
         <p className="helper">Priced per napkin. {NAPKIN_MIN_QTY} minimum. ${napkinUnitPrice(10)} each for 10–19, ${napkinUnitPrice(20)} each for 20–39, ${napkinUnitPrice(40)} each for 40–59, and ${napkinUnitPrice(60)} each for 60 and up.</p>
-        <label>Quantity
-          <FancySelect
-            value={String(napkinCount)}
-            onChange={(value) => setNapkinCount(Number(value) || NAPKIN_MIN_QTY)}
-            options={NAPKIN_QTY_OPTIONS}
-          />
-        </label>
+        <Stepper label="Quantity" value={napkinCount} min={NAPKIN_MIN_QTY} max={100} onChange={setNapkinCount} />
         <p className="item-price">${(total + NAPKIN_ORDER_DESIGN_FEE).toFixed(2)}</p>
         <p className="helper">${each.toFixed(2)} each · ${NAPKIN_ORDER_DESIGN_FEE.toFixed(2)} design fee once per order</p>
       </div>
@@ -195,24 +203,20 @@ function ShopContent({ category, productKey, products }) {
   // People packages, napkins and bundles already have their own counts.
   const quantityPicker = (product) => {
     if (isPerPersonPackage(product) || isTieredNapkins(product) || isBabyBundle(product)) return null;
-    return (
-      <label className="quantity-select">Quantity
-        <FancySelect
-          value={String(addQty)}
-          onChange={(value) => setAddQty(Number(value) || 1)}
-          options={Array.from({ length: 20 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
-        />
-      </label>
-    );
+    return <Stepper label="Quantity" value={addQty} max={500} onChange={setAddQty} />;
   };
 
   const designSection = (product) => (
     <>
-      {needsSize(product) && <SizePills value={designDraft.size} options={sizeOptionsFor(product)} onChange={(size) => setDesignDraft(applyDesignPatch(designDraft, { size }))} />}
-      {colorOptionsFor(product) && <ColorPills value={designDraft.itemColor} options={colorOptionsFor(product)} onChange={(itemColor) => setDesignDraft(applyDesignPatch(designDraft, { itemColor }))} />}
-      {designOptions(product)}
       {quantityPicker(product)}
-      {isCustomizable({ ...product, ...designDraft }) && <OrderReview item={designDraft} onChange={setDesignDraft} />}
+      {colorOptionsFor(product) && <ColorPills value={designDraft.itemColor} options={colorOptionsFor(product)} onChange={(itemColor) => setDesignDraft(applyDesignPatch(designDraft, { itemColor }))} />}
+      {needsSize(product) && <SizePills value={designDraft.size} options={sizeOptionsFor(product)} onChange={(size) => setDesignDraft(applyDesignPatch(designDraft, { size }))} />}
+      {designOptions(product)}
+      <NotesField item={designDraft} onChange={setDesignDraft} />
+      {isCustomizable({ ...product, ...designDraft }) && <>
+        <h2 className="acknowledge">By placing an order, I am acknowledging the following:</h2>
+        <OrderReview item={designDraft} onChange={setDesignDraft} />
+      </>}
     </>
   );
 
@@ -230,10 +234,12 @@ function ShopContent({ category, productKey, products }) {
                 : isMonogramTowel(product)
                   ? 'Choose 1 letter and 1 thread color.'
                   : isLittleLove(product)
-                    ? 'Personalization is included: add a name or monogram.'
+                    ? 'Personalization is included: select one or more design options.'
                   : 'Customization is included. Choose a theme and design details, then add any extras below.'}
           </p>}
           <DesignFields
+            key={`${product.id}:${formRound}`}
+            libraryMenus={hasLibraryMenus(product)}
             item={designDraft}
             onChange={setDesignDraft}
             showTheme={isBabyBundle(product)}
@@ -256,7 +262,7 @@ function ShopContent({ category, productKey, products }) {
           <span>{product.slug === 'bags' ? 'Add a name or monogram' : 'Add a custom design'} · ${fee.toFixed(2)}</span>
         </label>
         {designDraft.wantsDesign && (
-          <DesignFields item={designDraft} onChange={setDesignDraft} centered={product.slug === 'bags'} />
+          <DesignFields key={`${product.id}:${formRound}`} item={designDraft} onChange={setDesignDraft} centered={product.slug === 'bags'} />
         )}
       </>
     );

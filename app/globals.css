@@ -1385,7 +1385,7 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 }
 .scallop::before { background: var(--surface); content: ''; inset: var(--r); position: absolute; z-index: -1; }
 .scallop h1 { color: var(--blue-mid); font-size: clamp(2.8rem, 7.5vw, 5.4rem); margin: 0; }
-.scallop p { color: var(--blue-mid); font-family: var(--font-cormorant), Georgia, serif; font-size: var(--text-lg); margin: var(--space-3) auto var(--space-4); max-width: 34rem; }
+.home-intro .scallop p { color: var(--blue-mid); font-family: var(--font-cormorant), Georgia, serif; font-size: var(--text-lg); margin: var(--space-3) auto var(--space-4); max-width: 34rem; }
 .scallop .soft-button, .scallop .outline-button { margin: var(--space-1); }
 
 .home-welcome { background: var(--blue); display: grid; justify-content: center; padding: var(--space-8) var(--space-4); }
@@ -1406,7 +1406,7 @@ select.fancy-select-trigger { appearance: none; display: block; font-size: var(-
 .home-steps details p { margin: 0 0 var(--space-4); }
 
 .home-page .home-favorites.feature-reel { background: var(--blue); padding: var(--space-8) 0; }
-.home-collections { background-color: #faf7f1; background-image: url('/images/home-stripes.jpg'); background-size: 170px auto; background-repeat: repeat; padding: var(--space-8) 0; }
+.home-collections, .home-page #instagram { background-color: #faf7f1; background-image: url('/images/home-stripes.jpg'); background-size: 170px auto; background-repeat: repeat; padding: var(--space-8) 0; }
 .home-page .home-collections .shop-hub { margin: 0; }
 .home-page .home-bundles { background: var(--blue); padding: var(--space-8) 2.5vw; text-align: center; }
 .home-page .home-bundles-copy { margin-left: auto; margin-right: auto; }
@@ -1565,3 +1565,65 @@ body :is(.soft-button, .outline-button, .studio-primary, .ghost-button, .google-
 
 .quantity-select + .name-confirm { margin-top: var(--space-6); }
 .option-pills ~ .quantity-select, .option-pills + .option-pills { margin-top: var(--space-5); }
+
+/* the script font leaves a wide gap after the ampersand */
+.amp-co { word-spacing: -0.15em; }
+
+/* Collections and Instagram sit in the same scalloped box as the hero, widened for four across. */
+.home-collections, .home-page #instagram { padding: var(--space-7) var(--space-4); }
+.home-collections .scallop, .home-page #instagram .scallop { max-width: 1240px; padding: var(--space-7) clamp(2.75rem, 5vw, 4rem); }
+.scallop > h2 { color: var(--blue-mid); }
+.home-page .scallop .shop-hub { margin-inline: auto; max-width: 1112px; padding-inline: 0; }
+.home-collections .scallop.scallop { max-width: 1360px; }
+.home-page #instagram .scallop .reel { padding: 0; }
+
+/* Baby bundles sit in the same bordered card as the welcome note. */
+.home-bundles-panel { background: var(--surface); border: 4px solid var(--line-strong); margin: 0 auto; max-width: 62rem; padding: var(--space-6) var(--space-4); }
+.home-bundles-panel > .soft-button { margin-top: var(--space-5); }
+@media (min-width: 800px) { .home-bundles-panel { padding: var(--space-7) var(--space-6); } }
+.home-page .bundle-card { border: 4px solid var(--line-strong); padding: var(--space-3); }
+/* white sample backgrounds take on the page colour */
+.design-library img { mix-blend-mode: multiply; }
+/* Font samples: three across in a narrow block, each word filling its box. */
+.design-library-fonts ul, .design-library-monograms ul, .design-library-motifs ul { gap: var(--space-7) var(--space-5); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 auto; max-width: 660px; }
+.design-library-fonts img, .design-library-monograms img, .design-library-motifs img { aspect-ratio: 15 / 8; }
+.design-library-fonts li span, .design-library-monograms li span, .design-library-motifs li span { color: var(--muted); display: block; font-family: var(--font-cormorant), Georgia, serif; letter-spacing: 0.04em; margin-top: var(--space-4); text-transform: uppercase; }
+@media (min-width: 600px) { .design-library-fonts ul, .design-library-monograms ul, .design-library-motifs ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.design-library section + section { margin-top: var(--space-8); }
+.design-library h2 { font-size: var(--h2); margin: 0 0 var(--space-5); }
+.design-library h3 { color: var(--muted); font-size: var(--text-xl); margin: var(--space-6) 0 var(--space-4); }
+/* Phones: keep the listing page photo to about two thirds of the screen. */
+@media (max-width: 799px) {
+  .item-page-layout .item-swipe { margin-inline: auto; max-width: 16rem; width: 100%; }
+  .item-page-layout .item-dots { flex-wrap: wrap; justify-content: center; }
+}
+
+/* Listing options: square drop-downs, a quantity stepper, design checkboxes and picture choices. */
+.choice-menu { display: block; margin-top: var(--space-4); max-width: 24rem; }
+.choice-menu select.fancy-select-trigger, .design-fields select.fancy-select-trigger { border: 1px solid var(--field-border); border-radius: 3px; min-height: 3rem; }
+.quantity-stepper { margin-top: var(--space-4); }
+.quantity-stepper > div { align-items: center; border: 1px solid var(--field-border); display: inline-flex; width: max-content; margin-top: var(--space-1); }
+.quantity-stepper button { background: none; border: 0; cursor: pointer; font-size: var(--text-lg); min-height: 3rem; min-width: 3rem; }
+.quantity-stepper button:disabled { cursor: default; opacity: 0.35; }
+.quantity-stepper input { -moz-appearance: textfield; appearance: textfield; background: none; border: 0; border-radius: 0; min-height: 3rem; padding: 0; text-align: center; width: 4rem; }
+.quantity-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.design-boxes, .swatches { border: 0; margin: 0; min-width: 0; padding: 0; }
+.design-boxes legend, .swatches legend { font-weight: 700; margin-bottom: var(--space-2); padding: 0; }
+.design-boxes > div > * + * { margin-top: var(--space-2); }
+.design-fields label.design-box { align-items: center; cursor: pointer; display: flex; font-size: var(--text-base); font-weight: 400; gap: var(--space-2); min-height: 2rem; }
+.swatch-scroll { border: 1px solid var(--field-border); max-height: 18rem; overflow-y: auto; padding: var(--space-2); }
+.swatch-group { font-weight: 700; margin: var(--space-2) 0; }
+.swatch-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+.design-fields .swatch-grid label { cursor: pointer; font-weight: 400; position: relative; }
+.swatch-grid input { height: 1px; min-height: 0; opacity: 0; position: absolute; width: 1px; }
+.swatch-grid span { background: var(--surface); border: 1px solid transparent; display: block; height: 100%; padding: var(--space-1); text-align: center; }
+.swatch-grid img { aspect-ratio: 15 / 8; height: auto; object-fit: contain; width: 100%; }
+.swatch-grid input:checked + span { border-color: var(--blue-ink); box-shadow: 0 0 0 1px var(--blue-ink); }
+.swatch-grid input:focus-visible + span { outline: 2px solid var(--blue-mid); }
+.acknowledge { font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2); }
+.quantity-stepper > span { display: block; font-weight: 700; }
+.item-notes { display: block; font-weight: 700; margin-top: var(--space-4); }
+.item-notes textarea { border: 1px solid var(--field-border); border-radius: 3px; display: block; margin-top: var(--space-1); min-height: 5rem; width: 100%; }
+/* No heavy focus box around the count; the stepper border darkens instead. */
+.quantity-stepper input:focus-visible { outline: 0; }
+.quantity-stepper > div:focus-within { border-color: var(--blue-ink); }

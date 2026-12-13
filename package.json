@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "pretest": "npm run images",
     "test": "node --test",
     "images": "node scripts/build-images.mjs",
     "prebuild": "npm run images",

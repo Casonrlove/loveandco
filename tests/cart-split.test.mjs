@@ -33,3 +33,8 @@ test('splits every remaining piece onto its own line', () => {
   assert.equal(next[1].designName, '');
   assert.equal(next[2].designName, '');
 });
+
+test('a split line does not inherit the font, monogram style or motif', () => {
+  const next = splitCartLine([{ id: 'bib', quantity: 2, font: 'baby', monogramStyle: 'avery-monogram', motif: 'lion' }], 'bib', 1, { createId: () => 'x' });
+  assert.deepEqual([next[1].font, next[1].monogramStyle, next[1].motif], ['', '', '']);
+});

@@ -1,8 +1,9 @@
 'use client';
 
-import { BUNDLE_THEME_OPTIONS, COLOR_OPTIONS, MONOGRAM_OPTIONS, MONOGRAM_ORDER_NOTE, NAME_MAX, NAPKIN_COLOR_OPTIONS, NAPKIN_EXTRA_COLOR_NOTE, NAME_SPELLING_NOTE, NAME_WAIVER, NAME_WAIVER_LABEL, PLACEMENT_OPTIONS, formatThreeLetterMonogram, letterOnly, requiresCustomization } from '@/lib/design-options';
+import { BUNDLE_THEME_OPTIONS, COLOR_OPTIONS, LIBRARY_FIELDS, boxHasChoice, clearBox, LIBRARY_OPTIONS, MONOGRAM_OPTIONS, MONOGRAM_ORDER_NOTE, NAME_MAX, NAPKIN_COLOR_OPTIONS, NAPKIN_EXTRA_COLOR_NOTE, NAME_SPELLING_NOTE, NAME_WAIVER, NAME_WAIVER_LABEL, PLACEMENT_OPTIONS, formatThreeLetterMonogram, letterOnly, requiresCustomization } from '@/lib/design-options';
 import { SHORT_NAME_MAX } from '@/lib/catalog';
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import StoreImage from './StoreImage';
 import FancySelect from './FancySelect';
 
 export const emptyDesignDraft = {
@@ -17,6 +18,10 @@ export const emptyDesignDraft = {
   threadColor2: '',
   threadColor3: '',
   designName: '',
+  font: '',
+  monogramStyle: '',
+  motif: '',
+  designerChoice: false,
   monogram: '',
   monogramFirst: '',
   monogramMiddle: '',
@@ -31,14 +36,14 @@ export const emptyDesignDraft = {
 };
 
 // Short option lists render as radio pills instead of a dropdown.
-function OptionPills({ legend, value, options, onChange }) {
+function OptionPills({ legend, value, options, onChange, required = true }) {
   const name = useId(); // unique per line so Checkout's repeated fields don't share a radio group
   return (
     <fieldset className="option-pills">
       <legend>{legend}</legend>
       {options.map((option) => (
         <label key={option.value}>
-          <input type="radio" name={name} value={option.value} required checked={value === option.value} onChange={() => onChange(option.value)} />
+          <input type="radio" name={name} value={option.value} required={required} checked={value === option.value} onChange={() => onChange(option.value)} />
           <span>{option.label}</span>
         </label>
       ))}
@@ -46,12 +51,55 @@ function OptionPills({ legend, value, options, onChange }) {
   );
 }
 
+function ChoiceMenu({ label, value, options, onChange }) {
+  return (
+    <label className="choice-menu">{label}
+      <FancySelect required value={value || ''} options={options} onChange={onChange} placeholder={`Choose a ${label.toLowerCase()}`} />
+    </label>
+  );
+}
+
 export function SizePills({ value, options, onChange }) {
-  return <OptionPills legend="Size" value={value || ''} options={options} onChange={onChange} />;
+  return <ChoiceMenu label="Size" value={value} options={options} onChange={onChange} />;
 }
 
 export function ColorPills({ value, options, onChange }) {
-  return <OptionPills legend="Color" value={value || ''} options={options} onChange={onChange} />;
+  return <ChoiceMenu label="Color" value={value} options={options} onChange={onChange} />;
+}
+
+// Picture choices; clicking the chosen one again clears it.
+function SwatchPicker({ label, value, options, onChange }) {
+  const name = useId();
+  const groups = [...new Set(options.filter((option) => option.value).map((option) => option.group || ''))];
+  return (
+    <fieldset className="swatches">
+      <legend>{label}</legend>
+      <div className="swatch-scroll">
+        {groups.map((group) => (
+          <div key={group}>
+            {group && <p className="swatch-group">{group}</p>}
+            <div className="swatch-grid">
+              {options.filter((option) => option.value && (option.group || '') === group).map((option) => (
+                <label key={option.value}>
+                  <input type="radio" name={name} checked={value === option.value} onChange={() => onChange(option.value)} onClick={() => value === option.value && onChange('')} />
+                  <span><StoreImage src={option.src} alt="" width="120" height="64" sizes="120px" />{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+// Every listing takes an optional note, with or without a design.
+export function NotesField({ item, onChange }) {
+  return (
+    <label className="item-notes">Notes (optional)
+      <textarea value={item.extraNotes || ''} maxLength={500} onChange={(event) => onChange(applyDesignPatch(item, { extraNotes: event.target.value }))} />
+    </label>
+  );
 }
 
 // One box covers the spelling and every choice made.
@@ -96,8 +144,9 @@ export function designDraftFor(product) {
     : { ...emptyDesignDraft };
 }
 
-export default function DesignFields({ item, onChange, showTheme = false, napkinFields = false, towelFields = false, nameOnly = false, centered = false }) {
+export default function DesignFields({ item, onChange, showTheme = false, napkinFields = false, towelFields = false, nameOnly = false, centered = false, libraryMenus = false }) {
   const update = (patch) => onChange(applyDesignPatch(item, patch));
+  const [open, setOpen] = useState({});
   if (nameOnly) {
     return (
       <div className="design-fields">
@@ -169,68 +218,105 @@ export default function DesignFields({ item, onChange, showTheme = false, napkin
           />
           <small className="design-note">{String(item.designName || '').length}/{NAME_MAX} · {NAME_SPELLING_NOTE}</small>
         </label>
-        <label>Anything else
-          <textarea value={item.extraNotes || ''} onChange={(event) => update({ extraNotes: event.target.value })} placeholder="Optional extra notes, including extra thread colors" />
-        </label>
       </div>
     );
   }
+  const ticked = (box) => open[box] ?? boxHasChoice(item, box);
+  const tick = (box, on) => {
+    setOpen({ ...open, [box]: on });
+    if (!on) update(clearBox(box));
+    else if (box === 'designerChoice') update({ designerChoice: true });
+  };
+  const picked = item.threadColor && item.threadColor !== 'match-item';
+  const threadMode = item.threadColor === 'match-item' ? 'match' : picked || open.color ? 'pick' : '';
+  const setThreadMode = (mode) => {
+    setOpen({ ...open, color: mode === 'pick' });
+    update({ threadColor: mode === 'match' ? 'match-item' : '' });
+  };
+  const library = Object.fromEntries(LIBRARY_FIELDS.map(([key, label]) => [key, (
+    <SwatchPicker key={key} label={label} value={item[key] || ''} options={LIBRARY_OPTIONS[key]} onChange={(value) => update({ [key]: value })} />
+  )]));
+  const boxes = [
+    ...(libraryMenus ? [['motif', 'Motif']] : []),
+    ['font', libraryMenus ? 'Font' : 'Name'],
+    ['monogram', 'Monogram'],
+    ['designerChoice', 'Designer’s Choice'],
+  ];
   return (
     <div className="design-fields">
       {showTheme && (
         <OptionPills legend="Theme" value={item.bundleTheme || ''} options={BUNDLE_THEME_OPTIONS} onChange={(value) => update({ bundleTheme: value })} />
       )}
-      <label className="name-field">
-        <span>Name to stitch</span>
-        <input
-          className="name-field-input"
-          value={item.designName || ''}
-          maxLength={NAME_MAX}
-          onChange={(event) => update({ designName: event.target.value })}
-          placeholder="Type the name"
-          autoComplete="off"
-          spellCheck="false"
-        />
-        <small className="design-note">{String(item.designName || '').length}/{NAME_MAX} · {NAME_SPELLING_NOTE}</small>
-      </label>
-      <div className="design-fields-row">
-        <label>Monogram
-          <FancySelect value={item.monogram || ''} onChange={(value) => update({ monogram: value })} options={MONOGRAM_OPTIONS} />
-        </label>
+      <OptionPills legend="Match thread to garment?" required={false} value={threadMode} options={[{ value: 'match', label: 'Match Garment' }, { value: 'pick', label: 'Use Selected Color' }]} onChange={setThreadMode} />
+      {threadMode === 'pick' && (
         <label>Thread color
-          <FancySelect value={item.threadColor || ''} onChange={(value) => update({ threadColor: value })} options={COLOR_OPTIONS} />
+          <FancySelect value={item.threadColor || ''} onChange={(value) => update({ threadColor: value })} options={COLOR_OPTIONS.filter((option) => option.value !== 'match-item')} />
         </label>
-        {!centered && <label>Placement
-          <FancySelect value={item.placement || ''} onChange={(value) => update({ placement: value })} options={PLACEMENT_OPTIONS} />
-        </label>}
-      </div>
-      {centered && <p className="design-note">Your design will be embroidered in the center of the bag.</p>}
-      {item.monogram === '3-letter' && (
-        <div className="monogram-letter-box">
-          <p>Enter initials in this order: first, then middle, then last.</p>
-          <div className="monogram-letter-row">
-            {[
-              ['monogramFirst', 'First'],
-              ['monogramMiddle', 'Middle'],
-              ['monogramLast', 'Last'],
-            ].map(([key, label]) => (
-              <label key={key}>
-                {label}
+      )}
+      <fieldset className="design-boxes">
+        <legend>Design options - select one or more</legend>
+        {boxes.map(([box, label]) => (
+          <div key={box}>
+            <label className="design-box">
+              <input type="checkbox" checked={ticked(box)} onChange={(event) => tick(box, event.target.checked)} />
+              <span>{label}</span>
+            </label>
+            {ticked(box) && box === 'motif' && library.motif}
+            {ticked(box) && box === 'font' && <>
+              <label className="name-field">
+                <span>Name to stitch</span>
                 <input
-                  className="monogram-letter-input"
-                  value={item[key] || ''}
-                  maxLength={1}
+                  className="name-field-input"
+                  value={item.designName || ''}
+                  maxLength={NAME_MAX}
+                  onChange={(event) => update({ designName: event.target.value })}
+                  placeholder="Type the name"
                   autoComplete="off"
                   spellCheck="false"
-                  onChange={(event) => update({ [key]: letterOnly(event.target.value) })}
                 />
+                <small className="design-note">{String(item.designName || '').length}/{NAME_MAX} · {NAME_SPELLING_NOTE}</small>
               </label>
-            ))}
+              {libraryMenus && library.font}
+            </>}
+            {ticked(box) && box === 'monogram' && <>
+              <label>Monogram type
+                <FancySelect value={item.monogram || ''} onChange={(value) => update({ monogram: value })} options={MONOGRAM_OPTIONS} placeholder="Choose a monogram type" />
+              </label>
+            {item.monogram === '3-letter' && (
+              <div className="monogram-letter-box">
+                <p>Enter initials in this order: first, then middle, then last.</p>
+                <div className="monogram-letter-row">
+                  {[
+                    ['monogramFirst', 'First'],
+                    ['monogramMiddle', 'Middle'],
+                    ['monogramLast', 'Last'],
+                  ].map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        className="monogram-letter-input"
+                        value={item[key] || ''}
+                        maxLength={1}
+                        autoComplete="off"
+                        spellCheck="false"
+                        onChange={(event) => update({ [key]: letterOnly(event.target.value) })}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <p className="design-note">Stitched as: {formatThreeLetterMonogram(item) || '—'}</p>
+                <small className="design-note">{MONOGRAM_ORDER_NOTE}</small>
+              </div>
+            )}
+              {libraryMenus && library.monogramStyle}
+            </>}
           </div>
-          <p className="design-note">Stitched as: {formatThreeLetterMonogram(item) || '—'}</p>
-          <small className="design-note">{MONOGRAM_ORDER_NOTE}</small>
-        </div>
-      )}
+        ))}
+      </fieldset>
+      {!centered && <label>Placement
+        <FancySelect value={item.placement || ''} onChange={(value) => update({ placement: value })} options={PLACEMENT_OPTIONS} placeholder="Choose a placement" />
+      </label>}
+      {centered && <p className="design-note">Your design will be embroidered in the center of the bag.</p>}
     </div>
   );
 }

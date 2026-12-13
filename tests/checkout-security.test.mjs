@@ -49,7 +49,7 @@ test('cart hydration rejects malformed storage without breaking the page', () =>
 test('design details are dropped when the paid design option is not chosen', () => {
   const unchecked = resolveCheckoutOrder([{ id: 'hat', reviewed: true, quantity: 1, wantsDesign: false, threadColor: 'royal-blue', extraNotes: 'Stitch a rainbow' }], [product]);
   assert.equal(unchecked.items[0].embroidery_price, 0);
-  assert.equal(unchecked.items[0].personalization, '');
+  assert.equal(unchecked.items[0].personalization, 'Notes: Stitch a rainbow'); // the note stays, the unpaid thread color does not
   const chosen = resolveCheckoutOrder([{ id: 'hat', reviewed: true, quantity: 1, wantsDesign: true, threadColor: 'royal-blue', extraNotes: 'Stitch a rainbow' }], [product]);
   assert.equal(chosen.items[0].embroidery_price, 10);
   assert.notEqual(chosen.items[0].personalization, '');

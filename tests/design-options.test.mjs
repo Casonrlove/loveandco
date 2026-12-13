@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DESIGN_BOXES,
+  boxHasChoice,
+  clearBox,
   NAME_WAIVER,
   buildDesignProof,
   formatThreeLetterMonogram,
@@ -242,9 +245,44 @@ test('every customizable piece needs the Order Review box', () => {
 test('Little Loves pieces need something to stitch, at no extra fee', () => {
   const product = { id: 'b', slug: 'baby-bib-plain', category: 'baby', name: 'Bib', price: 22, item_price: 22, embroidery_price: 10, active: true };
   const line = { id: 'b::1', productId: 'b', quantity: 1, itemColor: 'white', reviewed: true };
-  assert.throws(() => resolveCheckoutOrder([line], [product]), /name or monogram/);
-  assert.throws(() => resolveCheckoutOrder([{ ...line, threadColor: 'gold' }], [product]), /name or monogram/);
+  assert.throws(() => resolveCheckoutOrder([line], [product]), /name, monogram, or motif/);
+  assert.throws(() => resolveCheckoutOrder([{ ...line, threadColor: 'gold' }], [product]), /name, monogram, or motif/);
   const { items, subtotal } = resolveCheckoutOrder([{ ...line, monogram: 'initials' }], [product]);
   assert.equal(subtotal, 22);
   assert.match(items[0].personalization, /Monogram: Initials/);
+});
+
+test('Little Loves font, monogram style and motif choices reach the order', () => {
+  const product = { id: 'b', slug: 'baby-bib-plain', category: 'baby', name: 'Bib', price: 22, item_price: 22, active: true };
+  const line = { id: 'b::1', productId: 'b', quantity: 1, itemColor: 'white', reviewed: true };
+  const { items } = resolveCheckoutOrder([{ ...line, motif: 'lion', font: 'baby', monogramStyle: 'avery-monogram' }], [product]);
+  assert.match(items[0].personalization, /Font: Baby\nMonogram style: Avery Monogram\nMotif: Lion/);
+  assert.equal(items[0].custom_details.motifLabel, 'Lion');
+  assert.throws(() => resolveCheckoutOrder([{ ...line, motif: 'dragon' }], [product]), /Choose a motif from the list/);
+});
+
+test('Designer’s Choice is enough on a Little Loves piece and reaches the order', () => {
+  const product = { id: 'b', slug: 'baby-bib-plain', category: 'baby', name: 'Bib', price: 22, item_price: 22, active: true };
+  const { items } = resolveCheckoutOrder([{ id: 'b::1', productId: 'b', quantity: 1, itemColor: 'white', reviewed: true, designerChoice: true }], [product]);
+  assert.match(items[0].personalization, /Designer’s Choice/);
+  assert.equal(items[0].custom_details.designerChoice, true);
+});
+
+test('unticking a design box clears everything under it', () => {
+  const item = { designName: 'Ava', font: 'baby', monogram: '3-letter', monogramFirst: 'A', monogramStyle: 'avery-monogram', motif: 'lion', designerChoice: true };
+  for (const box of Object.keys(DESIGN_BOXES)) Object.assign(item, clearBox(box));
+  assert.deepEqual(Object.keys(DESIGN_BOXES).filter((box) => boxHasChoice(item, box)), []);
+});
+
+test('a paid custom design still charges its fee and keeps the choices', () => {
+  const product = { id: 's', slug: 'sweat', category: 'clothing', size_preset: '', name: 'Sweatshirt', price: 30, item_price: 30, embroidery_price: 10, active: true };
+  const { items, subtotal } = resolveCheckoutOrder([{ id: 's::1', productId: 's', quantity: 1, wantsDesign: true, designerChoice: true, reviewed: true }], [product]);
+  assert.equal(subtotal, 40);
+  assert.match(items[0].personalization, /Designer’s Choice/);
+});
+
+test('a note is kept on an item that has no design', () => {
+  const product = { id: 'h', slug: 'do-small-things', category: 'trucker-hats', size_preset: '', name: 'Hat', price: 30, item_price: 30, embroidery_price: 0, active: true };
+  const { items } = resolveCheckoutOrder([{ id: 'h::1', productId: 'h', quantity: 1, extraNotes: 'Gift wrap, please' }], [product]);
+  assert.equal(items[0].personalization, 'Notes: Gift wrap, please');
 });

@@ -29,8 +29,8 @@ export default async function Home() {
     <main className="home-page">
       <section className="home-intro">
         <div className="scallop">
-          <h1 className="script">The Love &amp; Co.<br />Collective</h1>
-          <p className="caps">Personalized embroidered keepsakes, made with care</p>
+          <h1 className="script">The Love <span className="amp-co">&amp; Co.</span><br />Collective</h1>
+          <p className="caps">Personalized embroidered keepsakes</p>
           <Link href="/shop" className="soft-button">Shop the collections</Link>
           <Link href="/custom" className="outline-button">Start a custom piece</Link>
         </div>
@@ -44,7 +44,7 @@ export default async function Home() {
         <StoreImage src="/images/about-couple.jpg" alt="Anna and Cason Love, the family behind Love & Co." sizes="(min-width: 800px) 30rem, 100vw" />
         <div>
           <p className="caps">Welcome to</p>
-          <h2 className="script">The Love &amp; Co</h2>
+          <h2 className="script">The Love <span className="amp-co">&amp; Co</span></h2>
           <h2 className="script">Collective</h2>
           <p>I’m Anna Love, the face behind The Love &amp; Co. Collective, and I’m so excited to have you here!</p>
           <p>As a soon-to-be boy mom, I’ve found a newfound love for all things baby and kids, especially the sweet, thoughtful details that make each piece feel extra special. From timeless little outfits to personalized keepsakes, I’ve always loved the charm of the little things.</p>
@@ -78,6 +78,7 @@ export default async function Home() {
       )}
 
       {collections.length > 0 && <section className="home-collections">
+        <div className="scallop">
         <h2 className="script">Shop the collections</h2>
         <div className="shop-products shop-hub">
         {collections.map((item) => {
@@ -95,10 +96,12 @@ export default async function Home() {
           );
         })}
         </div>
+        </div>
       </section>}
 
       {bundles.length > 0 && (
         <section className="home-bundles">
+          <div className="home-bundles-panel">
           <div className="home-bundles-copy">
             <p className="eyebrow">BABY BUNDLES</p>
             <h2 className="script">The Keepsake, Signature, and Heirloom</h2>
@@ -117,10 +120,12 @@ export default async function Home() {
             ))}
           </div>
           <Link href="/shop/baby" className="soft-button">Shop baby bundles</Link>
+          </div>
         </section>
       )}
 
       <section className="feature-reel" id="instagram">
+        <div className="scallop">
         <p className="eyebrow">INSTAGRAM</p>
         <h2><a href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer">@{INSTAGRAM_USERNAME}</a></h2>
         {instagramPhotos.length > 0 ? (
@@ -137,6 +142,7 @@ export default async function Home() {
             <a className="outline-button" href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer">Follow on Instagram</a>
           </div>
         )}
+        </div>
       </section>
     </main>
   );
